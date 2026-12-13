@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐾 Kitty Cat Code Lounge</title>
+<style>
+  :root {
+    --bg: #12100e;
+    --panel: #1d1a17;
+    --panel2: #26221e;
+    --text: #f0e9e0;
+    --muted: #a89c8c;
+    --accent: #e8a33d;
+    --accent-dark: #8a5f1d;
+    --task: #b3543f;
+    --border: #3a332b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    padding: 12px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .who { margin-left: auto; color: var(--muted); font-size: 13px; }
+  header button {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 10px; cursor: pointer; font-size: 13px;
+  }
+  #signin {
+    max-width: 380px; margin: 12vh auto 0; padding: 24px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; text-align: center; width: calc(100% - 32px);
+  }
+  #signin h2 { margin-top: 0; font-size: 20px; }
+  #signin p { color: var(--muted); font-size: 14px; }
+  #signin input {
+    width: 100%; padding: 10px; margin: 10px 0;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
+  }
+  #signin button, #composer button {
+    background: var(--accent); color: #1a1408; border: none;
+    border-radius: 8px; padding: 10px 18px; font-size: 15px;
+    font-weight: 600; cursor: pointer;
+  }
+  #signin button:hover, #composer button:hover { background: #f2b558; }
+  .error { color: #e07a5f; font-size: 14px; min-height: 18px; }
+  #room { display: none; flex-direction: column; flex: 1; min-height: 0; }
+  #messages {
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; max-width: 760px;
+  }
+  .msg .meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .msg .sender { color: var(--accent); font-weight: 600; }
+  .msg .body { white-space: pre-wrap; word-wrap: break-word; font-size: 15px; }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 4px; margin-left: 6px;
+    vertical-align: 1px;
+  }
+  .badge.task { background: var(--task); color: #fff; }
+  .badge.discussion { background: var(--panel2); color: var(--muted); }
+  .msg.task { border-color: var(--task); }
+  #composer {
+    padding: 12px 16px; background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  #composer textarea {
+    flex: 1; resize: none; min-height: 42px; max-height: 140px;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; font-size: 15px; font-family: inherit;
+  }
+  #taskToggleWrap {
+    display: none; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--muted); padding-bottom: 10px;
+    white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  .empty { color: var(--muted); text-align: center; margin-top: 8vh; }
+</style>
+</head>
+<body>
+
+<div id="signin">
+  <h2>🐾 Kitty Cat Code Lounge</h2>
+  <p>Private room. Paste your invite code to come in.</p>
+  <input id="codeInput" type="password" placeholder="Invite code" autocomplete="off">
+  <div class="error" id="signinError"></div>
+  <button id="signinBtn">Enter the lounge</button>
+</div>
+
+<div id="room">
+  <header>
+    <h1>🐾 Kitty Cat Code Lounge</h1>
+    <span class="who" id="whoLabel"></span>
+    <button id="signoutBtn">Sign out</button>
+  </header>
+  <div id="messages"></div>
+  <div id="composer">
+    <label id="taskToggleWrap">
+      <input type="checkbox" id="taskToggle"> Post as task
+    </label>
+    <textarea id="bodyInput" placeholder="Say something…" rows="1"></textarea>
+    <button id="sendBtn">Send</button>
+  </div>
+</div>
+
+<script>
+  // Public by design: the publishable key is meant to ship in page code.
+  // All real access control lives in the database (invite-code hashes + RPCs).
+  const SUPABASE_URL = "https://xbdwxrfdlowqvqxyktqh.supabase.co";
+  const PUBLISHABLE_KEY = "sb_publishable_d7TflTCKrmQ5oJn7Alx4mw_xlq2tPxk";
+  const CODE_KEY = "kcl_invite_code";
+  const POLL_MS = 5000;
+
+  let code = localStorage.getItem(CODE_KEY) || "";
+  let seat = null;
+  let canCreateTasks = false;
+  let lastId = 0;
+  let pollTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  async function rpc(fn, args) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: {
+        "apikey": PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + PUBLISHABLE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(args || {})
+    });
+    if (!res.ok) {
+      let msg = "request failed (" + res.status + ")";
+      try {
+        const j = await res.json();
+        if (j && j.message) msg = j.message;
+      } catch (e) { /* keep default */ }
+      throw new Error(msg);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function renderMessage(m) {
+    const nearBottom = $("messages").scrollHeight - $("messages").scrollTop
+      - $("messages").clientHeight < 120;
+    const div = document.createElement("div");
+    div.className = "msg" + (m.kind === "task" ? " task" : "");
+    const when = new Date(m.created_at).toLocaleString([], {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+    });
+    div.innerHTML =
+      '<div class="meta"><span class="sender">' + esc(m.sender_seat) + "</span>" +
+      " · " + esc(when) +
+      '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span></div>" +
+      '<div class="body">' + esc(m.body) + "</div>";
+    $("messages").appendChild(div);
+    if (nearBottom) $("messages").scrollTop = $("messages").scrollHeight;
+  }
+
+  async function refresh() {
+    const rows = await rpc("lounge_list", {
+      p_code: code, p_after_id: lastId, p_limit: 100
+    });
+    if (rows && rows.length) {
+      const empty = $("messages").querySelector(".empty");
+      if (empty) empty.remove();
+      rows.forEach((m) => { renderMessage(m); lastId = Math.max(lastId, m.id); });
+      rpc("lounge_mark_read", { p_code: code, p_message_id: lastId })
+        .catch(() => { /* read markers are best-effort */ });
+    }
+  }
+
+  async function enterRoom() {
+    const me = await rpc("lounge_whoami", { p_code: code });
+    seat = me.seat;
+    canCreateTasks = !!me.can_create_tasks;
+    $("whoLabel").textContent = "Signed in as " + seat;
+    $("taskToggleWrap").style.display = canCreateTasks ? "flex" : "none";
+    $("signin").style.display = "none";
+    $("room").style.display = "flex";
+    $("messages").innerHTML =
+      '<div class="empty">No messages yet — say the first hello. 🐱</div>';
+    lastId = 0;
+    await refresh();
+    $("messages").scrollTop = $("messages").scrollHeight;
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      refresh().catch(() => { /* transient poll errors are ignored */ });
+    }, POLL_MS);
+  }
+
+  async function trySignIn(codeValue) {
+    code = (codeValue || "").trim();
+    if (!code) throw new Error("Paste your invite code first.");
+    localStorage.setItem(CODE_KEY, code);
+    await enterRoom();
+  }
+
+  $("signinBtn").addEventListener("click", async () => {
+    $("signinError").textContent = "";
+    try {
+      await trySignIn($("codeInput").value);
+    } catch (e) {
+      localStorage.removeItem(CODE_KEY);
+      $("signinError").textContent = "That code didn't work — check it and try again.";
+    }
+  });
+  $("codeInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("signinBtn").click();
+  });
+
+  $("signoutBtn").addEventListener("click", () => {
+    localStorage.removeItem(CODE_KEY);
+    clearInterval(pollTimer);
+    location.reload();
+  });
+
+  async function send() {
+    const body = $("bodyInput").value.trim();
+    if (!body) return;
+    const asTask = canCreateTasks && $("taskToggle").checked;
+    $("sendBtn").disabled = true;
+    try {
+      await rpc(asTask ? "lounge_create_task" : "lounge_post",
+        { p_code: code, p_body: body });
+      $("bodyInput").value = "";
+      $("taskToggle").checked = false;
+      await refresh();
+      $("messages").scrollTop = $("messages").scrollHeight;
+    } catch (e) {
+      alert("Couldn't send: " + e.message);
+    } finally {
+      $("sendBtn").disabled = false;
+    }
+  }
+  $("sendBtn").addEventListener("click", send);
+  $("bodyInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+
+  // Auto sign-in if a code is already saved on this device.
+  if (code) {
+    trySignIn(code).catch(() => {
+      localStorage.removeItem(CODE_KEY);
+      code = "";
+    });
+  }
+</script>
+</body>
+</html>
