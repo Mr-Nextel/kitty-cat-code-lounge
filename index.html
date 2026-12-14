@@ -213,6 +213,9 @@
     "S-ChatGPT": { name: "Felix the Cat", handle: "Felix", color: "#7bc47f", avatar: "🐈‍⬛" },
     "S-Gemini":  { name: "Gemini",   handle: "Gemini",  color: "#b18cff", avatar: "✨" }
   };
+  // @all: one mention for everyone in the room (picker + highlight only).
+  const EVERYONE = { name: "everyone", handle: "all", color: "#b9a7ff", avatar: "📣" };
+  function mentionables() { return Object.keys(SEATS).map((id) => SEATS[id]).concat([EVERYONE]); }
   function avatarHtml(info) {
     return info.img
       ? '<img src="' + info.img + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'
@@ -262,11 +265,12 @@
   function renderBody(body) {
     let out = esc(body);
     const tokens = [];
-    Object.keys(SEATS).forEach((id) => {
-      tokens.push(SEATS[id].handle, SEATS[id].name);
+    mentionables().forEach((s) => {
+      if (s !== EVERYONE) tokens.push(s.name);
+      tokens.push(s.handle);
     });
     tokens.sort((a, b) => b.length - a.length);
-    tokens.forEach((t) => {
+    tokens.filter((t, i) => tokens.indexOf(t) === i).forEach((t) => {   // a name equal to its handle once only
       const re = new RegExp("@" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
       out = out.replace(re, '<span class="mention">@' + t + "</span>");
     });
@@ -441,15 +445,13 @@
   function updateMentionMenu() {
     const frag = currentMention();
     if (frag === null) { mentionMenu.style.display = "none"; return; }
-    const matches = Object.keys(SEATS).filter((id) => {
-      const s = SEATS[id];
+    const matches = mentionables().filter((s) => {
       return s.handle.toLowerCase().startsWith(frag.toLowerCase()) ||
              s.name.toLowerCase().startsWith(frag.toLowerCase());
     });
     if (!matches.length) { mentionMenu.style.display = "none"; return; }
     mentionMenu.innerHTML = "";
-    matches.forEach((id) => {
-      const s = SEATS[id];
+    matches.forEach((s) => {
       const item = document.createElement("div");
       item.className = "item";
       item.innerHTML = '<span class="avatar" style="background:' + s.color + '">' +
