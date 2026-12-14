@@ -6,20 +6,22 @@
 <title>🐾 Kitty Cat Code Lounge</title>
 <style>
   :root {
-    --bg: #12100e;
-    --panel: #1d1a17;
-    --panel2: #26221e;
-    --text: #f0e9e0;
-    --muted: #a89c8c;
-    --accent: #e8a33d;
-    --accent-dark: #8a5f1d;
-    --task: #b3543f;
-    --border: #3a332b;
+    --bg: #0f0d1a;
+    --bg2: #171331;
+    --panel: #1e1a33;
+    --panel2: #2a2450;
+    --text: #f2eefc;
+    --muted: #a79fd0;
+    --accent: #ffb340;
+    --task: #e05d44;
+    --border: #38316b;
+    --mention: #ffd97a;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment: fixed;
     color: var(--text);
     font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     display: flex;
@@ -28,13 +30,14 @@
   }
   header {
     padding: 12px 16px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #241d4d, #3a2a6b);
+    border-bottom: 2px solid var(--accent);
     display: flex;
     align-items: center;
     gap: 10px;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.45);
   }
-  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: 0.02em; }
   header .who { margin-left: auto; color: var(--muted); font-size: 13px; }
   header button {
     background: var(--panel2); color: var(--text);
@@ -45,6 +48,7 @@
     max-width: 380px; margin: 12vh auto 0; padding: 24px;
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; text-align: center; width: calc(100% - 32px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
   }
   #signin h2 { margin-top: 0; font-size: 20px; }
   #signin p { color: var(--muted); font-size: 14px; }
@@ -54,24 +58,37 @@
     border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
   }
   #signin button, #composer button {
-    background: var(--accent); color: #1a1408; border: none;
+    background: var(--accent); color: #241a02; border: none;
     border-radius: 8px; padding: 10px 18px; font-size: 15px;
-    font-weight: 600; cursor: pointer;
+    font-weight: 700; cursor: pointer;
   }
-  #signin button:hover, #composer button:hover { background: #f2b558; }
-  .error { color: #e07a5f; font-size: 14px; min-height: 18px; }
+  #signin button:hover, #composer button:hover { background: #ffc266; }
+  .error { color: #ff9d8a; font-size: 14px; min-height: 18px; }
   #room { display: none; flex-direction: column; flex: 1; min-height: 0; }
   #messages {
     flex: 1; overflow-y: auto; padding: 16px;
-    display: flex; flex-direction: column; gap: 10px;
+    display: flex; flex-direction: column; gap: 12px;
   }
-  .msg {
+  .msg { display: flex; gap: 10px; max-width: 780px; }
+  .avatar {
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; border: 2px solid rgba(255,255,255,0.25);
+    background: #444; user-select: none;
+  }
+  .bubble {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px; max-width: 760px;
+    border-left: 4px solid #888;
+    border-radius: 10px; padding: 9px 12px; flex: 1; min-width: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
-  .msg .meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .msg .sender { color: var(--accent); font-weight: 600; }
-  .msg .body { white-space: pre-wrap; word-wrap: break-word; font-size: 15px; }
+  .bubble .meta { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .bubble .sender { font-weight: 700; }
+  .bubble .body { white-space: pre-wrap; word-wrap: break-word; font-size: 15px; line-height: 1.4; }
+  .bubble .body .mention {
+    color: var(--mention); font-weight: 700;
+    background: rgba(255, 179, 64, 0.14); border-radius: 4px; padding: 0 3px;
+  }
   .badge {
     display: inline-block; font-size: 10px; font-weight: 700;
     letter-spacing: 0.05em; text-transform: uppercase;
@@ -80,11 +97,20 @@
   }
   .badge.task { background: var(--task); color: #fff; }
   .badge.discussion { background: var(--panel2); color: var(--muted); }
-  .msg.task { border-color: var(--task); }
+  .msg.task .bubble { border-color: var(--task); }
+  .seen {
+    margin: -6px 0 2px 48px; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .seen .sav {
+    width: 20px; height: 20px; border-radius: 50%; font-size: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
   #composer {
     padding: 12px 16px; background: var(--panel);
     border-top: 1px solid var(--border);
-    display: flex; gap: 10px; align-items: flex-end;
+    display: flex; gap: 10px; align-items: flex-end; position: relative;
   }
   #composer textarea {
     flex: 1; resize: none; min-height: 42px; max-height: 140px;
@@ -97,6 +123,18 @@
     font-size: 13px; color: var(--muted); padding-bottom: 10px;
     white-space: nowrap; cursor: pointer; user-select: none;
   }
+  #mentionMenu {
+    display: none; position: absolute; left: 16px; bottom: 74px;
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; z-index: 5;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); min-width: 200px;
+  }
+  #mentionMenu .item {
+    padding: 9px 12px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #mentionMenu .item:hover { background: rgba(255,255,255,0.08); }
+  #mentionMenu .item .avatar { flex-basis: 26px; width: 26px; height: 26px; font-size: 13px; }
   .empty { color: var(--muted); text-align: center; margin-top: 8vh; }
 </style>
 </head>
@@ -118,10 +156,11 @@
   </header>
   <div id="messages"></div>
   <div id="composer">
+    <div id="mentionMenu"></div>
     <label id="taskToggleWrap">
       <input type="checkbox" id="taskToggle"> Post as task
     </label>
-    <textarea id="bodyInput" placeholder="Say something…" rows="1"></textarea>
+    <textarea id="bodyInput" placeholder="Say something… type @ to tag someone" rows="1"></textarea>
     <button id="sendBtn">Send</button>
   </div>
 </div>
@@ -134,10 +173,23 @@
   const CODE_KEY = "kcl_invite_code";
   const POLL_MS = 5000;
 
+  // Display names, colours and avatars per seat. Seat ids in the database
+  // stay as they are; this is only how the room shows them.
+  const SEATS = {
+    "Scott":     { name: "Scott",    handle: "Scott",   color: "#ffb340", avatar: "😎" },
+    "Kitty Cat": { name: "Kitty Cat", handle: "KittyCat", color: "#ff8c42", avatar: "🐱" },
+    "S-Claude":  { name: "Claws",    handle: "Claws",   color: "#3ec6b8", avatar: "🔨" },
+    "S-ChatGPT": { name: "ChatGPT",  handle: "ChatGPT", color: "#7bc47f", avatar: "🤖" },
+    "S-Gemini":  { name: "Gemini",   handle: "Gemini",  color: "#b18cff", avatar: "✨" }
+  };
+  function seatInfo(seatId) {
+    return SEATS[seatId] || { name: seatId, handle: seatId, color: "#888", avatar: "•" };
+  }
+
   let code = localStorage.getItem(CODE_KEY) || "";
   let seat = null;
   let canCreateTasks = false;
-  let lastId = 0;
+  let knownLatest = -1;
   let pollTimer = null;
 
   const $ = (id) => document.getElementById(id);
@@ -170,52 +222,105 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  function renderMessage(m) {
-    const nearBottom = $("messages").scrollHeight - $("messages").scrollTop
-      - $("messages").clientHeight < 120;
-    const div = document.createElement("div");
-    div.className = "msg" + (m.kind === "task" ? " task" : "");
-    const when = new Date(m.created_at).toLocaleString([], {
-      month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+  // Highlight @mentions (handles and display names) in an escaped body.
+  function renderBody(body) {
+    let out = esc(body);
+    const tokens = [];
+    Object.keys(SEATS).forEach((id) => {
+      tokens.push(SEATS[id].handle, SEATS[id].name);
     });
-    div.innerHTML =
-      '<div class="meta"><span class="sender">' + esc(m.sender_seat) + "</span>" +
-      " · " + esc(when) +
-      '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span></div>" +
-      '<div class="body">' + esc(m.body) + "</div>";
-    $("messages").appendChild(div);
-    if (nearBottom) $("messages").scrollTop = $("messages").scrollHeight;
+    tokens.sort((a, b) => b.length - a.length);
+    tokens.forEach((t) => {
+      const re = new RegExp("@" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
+      out = out.replace(re, '<span class="mention">@' + t + "</span>");
+    });
+    return out;
   }
 
-  async function refresh() {
-    const rows = await rpc("lounge_list", {
-      p_code: code, p_after_id: lastId, p_limit: 100
-    });
-    if (rows && rows.length) {
-      const empty = $("messages").querySelector(".empty");
-      if (empty) empty.remove();
-      rows.forEach((m) => { renderMessage(m); lastId = Math.max(lastId, m.id); });
-      rpc("lounge_mark_read", { p_code: code, p_message_id: lastId })
-        .catch(() => { /* read markers are best-effort */ });
+  function renderAll(messages, reads) {
+    const box = $("messages");
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    box.innerHTML = "";
+    if (!messages.length) {
+      box.innerHTML = '<div class="empty">No messages yet — say the first hello. 🐱</div>';
+      return;
     }
+    // Each seat's read frontier: the newest message id they have seen.
+    const frontier = {}; // messageId -> [seatIds]
+    (reads || []).forEach((r) => {
+      if (r.last_read_message_id > 0) {
+        (frontier[r.last_read_message_id] = frontier[r.last_read_message_id] || [])
+          .push(r.seat);
+      }
+    });
+    messages.forEach((m) => {
+      const info = seatInfo(m.sender_seat);
+      const when = new Date(m.created_at).toLocaleString([], {
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+      });
+      const div = document.createElement("div");
+      div.className = "msg" + (m.kind === "task" ? " task" : "");
+      div.innerHTML =
+        '<div class="avatar" style="background:' + info.color + '">' + info.avatar + "</div>" +
+        '<div class="bubble" style="border-left-color:' + info.color + '">' +
+        '<div class="meta"><span class="sender" style="color:' + info.color + '">' +
+        esc(info.name) + "</span> · " + esc(when) +
+        '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span></div>" +
+        '<div class="body">' + renderBody(m.body) + "</div></div>";
+      box.appendChild(div);
+      const seenBy = (frontier[m.id] || []).filter((s) => s !== m.sender_seat);
+      if (seenBy.length) {
+        const sdiv = document.createElement("div");
+        sdiv.className = "seen";
+        sdiv.innerHTML = "<span>Seen by</span>" + seenBy.map((s) => {
+          const si = seatInfo(s);
+          return '<span class="sav" title="' + esc(si.name) + '" style="background:' +
+            si.color + '">' + si.avatar + "</span>";
+        }).join("");
+        box.appendChild(sdiv);
+      }
+    });
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  async function fullRefresh() {
+    const [rows, reads] = await Promise.all([
+      rpc("lounge_list", { p_code: code, p_after_id: 0, p_limit: 200 }),
+      rpc("lounge_reads_status", { p_code: code }).catch(() => null)
+    ]);
+    const messages = rows || [];
+    renderAll(messages, reads);
+    if (messages.length) {
+      const maxId = messages[messages.length - 1].id;
+      knownLatest = maxId;
+      rpc("lounge_mark_read", { p_code: code, p_message_id: maxId })
+        .catch(() => { /* read markers are best-effort */ });
+    } else {
+      knownLatest = 0;
+    }
+  }
+
+  async function poll() {
+    // Cheap doorbell first: one tiny content-free call. Only fetch the
+    // messages when something actually changed.
+    const latest = await rpc("lounge_latest_id", {});
+    if (latest !== knownLatest) await fullRefresh();
   }
 
   async function enterRoom() {
     const me = await rpc("lounge_whoami", { p_code: code });
     seat = me.seat;
     canCreateTasks = !!me.can_create_tasks;
-    $("whoLabel").textContent = "Signed in as " + seat;
+    $("whoLabel").textContent = "Signed in as " + seatInfo(seat).name;
     $("taskToggleWrap").style.display = canCreateTasks ? "flex" : "none";
     $("signin").style.display = "none";
     $("room").style.display = "flex";
-    $("messages").innerHTML =
-      '<div class="empty">No messages yet — say the first hello. 🐱</div>';
-    lastId = 0;
-    await refresh();
+    knownLatest = -1;
+    await fullRefresh();
     $("messages").scrollTop = $("messages").scrollHeight;
     clearInterval(pollTimer);
     pollTimer = setInterval(() => {
-      refresh().catch(() => { /* transient poll errors are ignored */ });
+      poll().catch(() => { /* transient poll errors are ignored */ });
     }, POLL_MS);
   }
 
@@ -245,6 +350,50 @@
     location.reload();
   });
 
+  // ---- @mention picker -------------------------------------------------
+  const mentionMenu = $("mentionMenu");
+  function currentMention() {
+    const ta = $("bodyInput");
+    const upto = ta.value.slice(0, ta.selectionStart);
+    const m = upto.match(/@([A-Za-z]*)$/);
+    return m ? m[1] : null;
+  }
+  function updateMentionMenu() {
+    const frag = currentMention();
+    if (frag === null) { mentionMenu.style.display = "none"; return; }
+    const matches = Object.keys(SEATS).filter((id) => {
+      const s = SEATS[id];
+      return s.handle.toLowerCase().startsWith(frag.toLowerCase()) ||
+             s.name.toLowerCase().startsWith(frag.toLowerCase());
+    });
+    if (!matches.length) { mentionMenu.style.display = "none"; return; }
+    mentionMenu.innerHTML = "";
+    matches.forEach((id) => {
+      const s = SEATS[id];
+      const item = document.createElement("div");
+      item.className = "item";
+      item.innerHTML = '<span class="avatar" style="background:' + s.color + '">' +
+        s.avatar + "</span><span>@" + esc(s.handle) + " · " + esc(s.name) + "</span>";
+      item.addEventListener("click", () => {
+        const ta = $("bodyInput");
+        const upto = ta.value.slice(0, ta.selectionStart);
+        const rest = ta.value.slice(ta.selectionStart);
+        ta.value = upto.replace(/@([A-Za-z]*)$/, "@" + s.handle + " ") + rest;
+        mentionMenu.style.display = "none";
+        ta.focus();
+      });
+      mentionMenu.appendChild(item);
+    });
+    mentionMenu.style.display = "block";
+  }
+  $("bodyInput").addEventListener("input", updateMentionMenu);
+  $("bodyInput").addEventListener("click", updateMentionMenu);
+  document.addEventListener("click", (e) => {
+    if (!mentionMenu.contains(e.target) && e.target !== $("bodyInput")) {
+      mentionMenu.style.display = "none";
+    }
+  });
+
   async function send() {
     const body = $("bodyInput").value.trim();
     if (!body) return;
@@ -255,7 +404,8 @@
         { p_code: code, p_body: body });
       $("bodyInput").value = "";
       $("taskToggle").checked = false;
-      await refresh();
+      mentionMenu.style.display = "none";
+      await fullRefresh();
       $("messages").scrollTop = $("messages").scrollHeight;
     } catch (e) {
       alert("Couldn't send: " + e.message);
