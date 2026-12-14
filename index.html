@@ -136,6 +136,26 @@
   #mentionMenu .item:hover { background: rgba(255,255,255,0.08); }
   #mentionMenu .item .avatar { flex-basis: 26px; width: 26px; height: 26px; font-size: 13px; }
   .empty { color: var(--muted); text-align: center; margin-top: 8vh; }
+  #board {
+    display: flex; gap: 12px; padding: 12px 16px 0; flex-wrap: wrap;
+  }
+  .card {
+    flex: 1 1 260px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .card h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .card .idea { font-size: 14px; margin: 0 0 7px; line-height: 1.35; }
+  .card .idea .who { font-weight: 700; }
+  .card .idea .age { color: var(--muted); font-size: 12px; }
+  .card .none { color: var(--muted); font-size: 14px; }
+  .card .kv { font-size: 14px; margin: 0 0 5px; }
+  .card .kv b { color: var(--accent); }
+  #shareBuildBtn {
+    margin-top: 6px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  #shareBuildBtn:hover { background: #38316b; }
 </style>
 </head>
 <body>
@@ -154,6 +174,17 @@
     <span class="who" id="whoLabel"></span>
     <button id="signoutBtn">Sign out</button>
   </header>
+  <div id="board">
+    <div class="card">
+      <h3>💡 Running ideas</h3>
+      <div id="ideasList"><div class="none">Nothing running yet.</div></div>
+    </div>
+    <div class="card">
+      <h3>🔧 Build info</h3>
+      <div id="buildInfo"><div class="none">Loading…</div></div>
+      <button id="shareBuildBtn">Share build info to the room</button>
+    </div>
+  </div>
   <div id="messages"></div>
   <div id="composer">
     <div id="mentionMenu"></div>
@@ -237,7 +268,51 @@
     return out;
   }
 
+  const LOUNGE_VERSION = "Lounge v2.1 — names, avatars, colours, read stamps, @mentions, ideas board";
+  let buildSummary = "";
+
+  function ageText(iso) {
+    const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (mins < 60) return mins + "m ago";
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return hrs + "h ago";
+    return Math.round(hrs / 24) + "d ago";
+  }
+
+  function renderBoard(messages, reads) {
+    // Running ideas = the room's task posts, newest first.
+    const ideas = messages.filter((m) => m.kind === "task").slice(-6).reverse();
+    const il = $("ideasList");
+    if (!ideas.length) {
+      il.innerHTML = '<div class="none">Nothing running yet — Scott can post the first task.</div>';
+    } else {
+      il.innerHTML = ideas.map((m) => {
+        const info = seatInfo(m.sender_seat);
+        const text = m.body.length > 90 ? m.body.slice(0, 90) + "…" : m.body;
+        return '<p class="idea"><span class="who" style="color:' + info.color + '">' +
+          info.avatar + " " + esc(info.name) + '</span> · ' + esc(text) +
+          ' <span class="age">' + ageText(m.created_at) + "</span></p>";
+      }).join("");
+    }
+    // Build info from live data.
+    const total = messages.length;
+    const latest = total ? messages[total - 1] : null;
+    const caughtUp = (reads || []).filter((r) => latest && r.last_read_message_id >= latest.id)
+      .map((r) => seatInfo(r.seat).name);
+    const seatCount = Object.keys(SEATS).length;
+    $("buildInfo").innerHTML =
+      '<p class="kv">Version: <b>' + esc(LOUNGE_VERSION.split(" — ")[0]) + "</b></p>" +
+      '<p class="kv">Seats: <b>' + seatCount + "</b> · Messages: <b>" + total + "</b></p>" +
+      (latest ? '<p class="kv">Last activity: <b>' + ageText(latest.created_at) + "</b> by " +
+        esc(seatInfo(latest.sender_seat).name) + "</p>" : "") +
+      '<p class="kv">Caught up: <b>' + (caughtUp.length ? esc(caughtUp.join(", ")) : "nobody yet") + "</b></p>";
+    buildSummary = "🔧 Build info — " + LOUNGE_VERSION + ". Seats: " + seatCount +
+      ". Messages so far: " + total + ". Running ideas (tasks): " + ideas.length +
+      ". Caught up: " + (caughtUp.length ? caughtUp.join(", ") : "nobody yet") + ".";
+  }
+
   function renderAll(messages, reads) {
+    renderBoard(messages, reads);
     const box = $("messages");
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
     box.innerHTML = "";
@@ -414,6 +489,20 @@
     }
   }
   $("sendBtn").addEventListener("click", send);
+
+  $("shareBuildBtn").addEventListener("click", async () => {
+    if (!buildSummary) return;
+    $("shareBuildBtn").disabled = true;
+    try {
+      await rpc("lounge_post", { p_code: code, p_body: buildSummary });
+      await fullRefresh();
+      $("messages").scrollTop = $("messages").scrollHeight;
+    } catch (e) {
+      alert("Couldn't share: " + e.message);
+    } finally {
+      $("shareBuildBtn").disabled = false;
+    }
+  });
   $("bodyInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   });
