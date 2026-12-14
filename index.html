@@ -208,11 +208,16 @@
   // stay as they are; this is only how the room shows them.
   const SEATS = {
     "Scott":     { name: "Scott",    handle: "Scott",   color: "#ffb340", avatar: "😎" },
-    "Kitty Cat": { name: "Kitty Cat", handle: "KittyCat", color: "#ff5d8f", avatar: "🐱" },
+    "Kitty Cat": { name: "Kitty Cat", handle: "KittyCat", color: "#ff5d8f", avatar: "🐱", img: "data:image/jpeg;base64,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" },
     "S-Claude":  { name: "Claws",    handle: "Claws",   color: "#3ec6b8", avatar: "🔨" },
     "S-ChatGPT": { name: "Felix the Cat", handle: "Felix", color: "#7bc47f", avatar: "🐈‍⬛" },
     "S-Gemini":  { name: "Gemini",   handle: "Gemini",  color: "#b18cff", avatar: "✨" }
   };
+  function avatarHtml(info) {
+    return info.img
+      ? '<img src="' + info.img + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'
+      : info.avatar;
+  }
   function seatInfo(seatId) {
     return SEATS[seatId] || { name: seatId, handle: seatId, color: "#888", avatar: "•" };
   }
@@ -336,7 +341,7 @@
       const div = document.createElement("div");
       div.className = "msg" + (m.kind === "task" ? " task" : "");
       div.innerHTML =
-        '<div class="avatar" style="background:' + info.color + '">' + info.avatar + "</div>" +
+        '<div class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</div>" +
         '<div class="bubble" style="border-left-color:' + info.color + '">' +
         '<div class="meta"><span class="sender" style="color:' + info.color + '">' +
         esc(info.name) + "</span> · " + esc(when) +
@@ -350,7 +355,7 @@
         sdiv.innerHTML = "<span>Seen by</span>" + seenBy.map((s) => {
           const si = seatInfo(s);
           return '<span class="sav" title="' + esc(si.name) + '" style="background:' +
-            si.color + '">' + si.avatar + "</span>";
+            si.color + '">' + avatarHtml(si) + "</span>";
         }).join("");
         box.appendChild(sdiv);
       }
@@ -448,7 +453,7 @@
       const item = document.createElement("div");
       item.className = "item";
       item.innerHTML = '<span class="avatar" style="background:' + s.color + '">' +
-        s.avatar + "</span><span>@" + esc(s.handle) + " · " + esc(s.name) + "</span>";
+        avatarHtml(s) + "</span><span>@" + esc(s.handle) + " · " + esc(s.name) + "</span>";
       item.addEventListener("click", () => {
         const ta = $("bodyInput");
         const upto = ta.value.slice(0, ta.selectionStart);
