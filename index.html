@@ -136,9 +136,14 @@
   #mentionMenu .item:hover { background: rgba(255,255,255,0.08); }
   #mentionMenu .item .avatar { flex-basis: 26px; width: 26px; height: 26px; font-size: 13px; }
   .empty { color: var(--muted); text-align: center; margin-top: 8vh; }
-  #board {
-    display: flex; gap: 12px; padding: 12px 16px 0; flex-wrap: wrap;
+  #board { background: var(--panel); border-bottom: 1px solid var(--border); }
+  #board summary { padding: 10px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  #boardCards {
+    display: flex; gap: 12px; padding: 0 16px 12px; flex-wrap: wrap;
+    max-height: 45vh; overflow-y: auto;
   }
+  .badge.done { background: #2f7d4f; color: #fff; }
+  .badge.verified { background: #b18cff; color: #1a1030; }
   .card {
     flex: 1 1 260px; background: var(--panel); border: 1px solid var(--border);
     border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
@@ -174,17 +179,20 @@
     <span class="who" id="whoLabel"></span>
     <button id="signoutBtn">Sign out</button>
   </header>
-  <div id="board">
+  <details id="board">
+    <summary id="boardSummary">📋 Open jobs</summary>
+    <div id="boardCards">
     <div class="card">
-      <h3>💡 Running ideas</h3>
-      <div id="ideasList"><div class="none">Nothing running yet.</div></div>
+      <h3>📋 Open jobs</h3>
+      <div id="ideasList"><div class="none">No open jobs.</div></div>
     </div>
     <div class="card">
       <h3>🔧 Build info</h3>
       <div id="buildInfo"><div class="none">Loading…</div></div>
       <button id="shareBuildBtn">Share build info to the room</button>
     </div>
-  </div>
+    </div>
+  </details>
   <div id="messages"></div>
   <div id="composer">
     <div id="mentionMenu"></div>
@@ -211,7 +219,7 @@
     "Kitty Cat": { name: "Kitty Cat", handle: "KittyCat", color: "#ff5d8f", avatar: "🐱", img: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooA5vxr4+0j4f2sF9rwuYbCWQRG6jiLxxuegfHIz2OK1NB8Q6T4n02PUtF1C3v7OT7ssD7hn0PofY81y/xvs7e++EviqK6UGMadLIM9mUblP5gV8a/BH4p6h8NPFcUyyyPpl0wS8tt3yuv94D+8OxosM/QKgnHWsnT/ElhquJbOdJLYW6XJlzxtbO3+Rz9K5LVvHixNb3DqZJbxgNOsN2Nyk4WWT1LHBC9APoSFcR6HRuGcZ564ri4fFd5cSGzW6sllQbppOgTHUKM5P1P5d6k1nx3pHhDwve+IdQnaSCBckr96d+ixoPUnAH4n1ouOxpeMPHXh/wJp4v9f1GK0jYkRoeZJT6Ko5P9Kn8KeI4vFuh22tW1tcW9rdr5kAnAV3j7MR2B6j2r4O+J/jnVPG+vXeqanJ+8fKrErEpAnaNfYfqcnvX3p4WSKPwzpKQACJbKEIB02+WuKq2lwZqUUUUhBRRTJp4raMyTSJGg6sxwBQB5H+0x4ti0X4Y67pr5Se/hjggPaRWcBse4AOR6GvhqEEyBxj5WBP519Sfta3q3nhyzksb2C+0971S3lsGMDhWyuR0z1wa+ZLTYmXUFuMOuOceuO+KqAz3PwV8T30XSJ9Pllcx3NkbMnvEQ+4E/gzD/gVVL74jyTeKrPVROpjtFiRADwMLtyP1/OvLVv5bc27sUa3kODKhyPx9CKy57uYO0WSSrFeD70uUdz2C1+JTyKLH5TLe3KiWRgCxGfU+386z/iH8QLzxQNN0ZSUsLIhzHuyXlAxk/m3515mJprafe+fNxlQOoro/D8QluftF7BHIxOdrybWf9Rge9LltqCMXXIXidvMUrv5GepHrX3X8EPFcfib4eaBsO+WDT4o529HUbcf+O5r5I8R+FhqenzapGss1xtzs/wBXHGPbu38q+gP2WJbpfBcNn8gijkkLFRy/Pc+g9KfNdBJWPeKKKKRIVFdSxwW7yy4CopOSM1LWV4oshqGhXdswcrIuGVCQXHdcjnnpQB8jfH3xLo+vT3Q0/TBCxceZdK+wyMp/iReD368/TnPhCM0bhlYgg9a9j+MmiXUUzTzQW6MTiKGP/l3iB+VQijagI5xye56149sGSG/SnDYbJxISpK4Ab7yjo34UQNiXcRyCOfwx/hU8ukS2umQ6kZPLimfYgb+L/OKijid+2T7d600Ytiylxma2lAw0X3m9fmJ/lV+z1s2U/mxZjd2JVkxuQdjk9TWXBFvwCSAea7TTPB+pjwfd+MNOhsrmxsSpn2Shpo1LFdxXsMj61LSC50egR2viOzlivL+/Ekq4YmMEfjzmvob4K6dH4d0WLTbBmuIlJZ2A28k+h5/OvknTdf1HULuNPPlTnnB4I/pX1Z8GNFL6fFPPczo3XZnAb36c/nWbVmU3dHsY6UUAYGB2opkhQwDAgjIPFFFAHhHxx+Gt14iR1sLyWOOJN7RoVit7aPu0jYyzHsP8n451K1NlezQBmYRsVywIJ98HpX6Z6hpttqVu0FzGHjY5KnofrXy/8S/2YtQe7uL7w8jXcs0qjyiQN5Zdzvnt82Rj6U46DPJfD1/4V8SeEIdB17UF0q9snLQXEiko4OepHscfgDzXM61baVps0dno+qnUDkmWcArEPQLnk/WtDxX8M/Eng9z/AGzpF3Zxg4810zGf+BDisCC2WNldQGYcjJGKaVgbOt8P+BjqVoY9Vu5tOVwrozRNhAf74xnaRghhkcV6VNqHg/4b/CbXfC+jaqut63r6iOZoMmOFOmST0wN3uSemBXkmmeIr3S5S4kzkYxuyAPQeg9uldTofgvxv41f7TpPh68lhlHEzR7Yz9GbANOzE7MpeDPDjXOp2jl2jG4blPQjNfcHgzQl0XS4UjOEaMYX0rxj4dfs7avp0UV7rN4sU6OsscAOdvqp9K+hoYlgiSJBhUAUD2qHqxsdRRRQIKKKKACimySJDG0kjqiICzMxwFA6kmsWfxv4cg0TUNbGs2U+n6arG6mgmWQRbeoO0nn2oA+cv2xvHEpudP8IWs/7sL9qukGRz/CD6+tfO3h7RLjVblhFZXt6sSM8kVoRvAA4PPbOOnbNdN8XPH0XxL8ZXOvQQS28TgRRJKQWCLwOnSuMZmt2WSN2Vx0ZSQR9CKcoNwai7MuElGScldG94h8LtpNslxNaalprsYglvfAbpQyksy98BgevYjoeK+q/2VPGV1qfhV/Dt87ytp/Ns5HSI/wAJPselfGjXUs84kmlkkb+87Fj+Zr334DfEXTPACNfaqs5tpXFu7xDPlhuQzDuBUQjKMEpu7/r1HUkpSbirH2JRWdP4k0a1tLW8udUsre3vADBLNMqLLkbhtJIzxzWgrBlDKQQRkEd6ozFooooAKKKKAMrxZof/AAk3hnVdF84w/b7SW2Egz8hZSAeCDxnpXwJrfwz+IHhnWL7wsND1iaViqyLYQyyQ3ajlGBUYZe4z0Poa/RCjFNOwH5ua18O/F/hSygvdd8OajpttPL5Mcl1HsDOQTt55zgE/hUOneEtf8TskGhaLqGqTRrukS0gaTYD0JwOAfev0U8S+FND8Yad/Zuv6Xa6labxIIp03AMOjDuDyeR6mmeGvB/h/wdava+H9HstMhkILrbRBd5HTcepx70+bQD87dY8EeJPDV1bwa5o15pUs6l4VvY/L8wDGduevUfmK6Wy8J+LNY8Kq+g+HNU1GBpSJZbO2MiKQAccDrznj1r7r8TeCvDfjKKGLxDotjqa27FovtMQYxk9dp6jOB+VXNF0PTPDunRabpFjb2NnCMRwQIERfwFFwPiDwR8LfiD4+1O20W+s9YtrazQosmqRyJDZRk/MFDjv/AHV6/TkfcmmWMel6da2MTM0dtEkKljkkKABn8qs4opNgFFFFID//2Q==" },
     "S-Claude":  { name: "Claw",     handle: "Claw",    color: "#3ec6b8", avatar: "😺", img: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%233ec6b8'/%3E%3Cpath d='M14 30 L17 12 L28 22 Z' fill='%239aa5b1'/%3E%3Cpath d='M50 30 L47 12 L36 22 Z' fill='%239aa5b1'/%3E%3Cpath d='M17 26 L18.5 16 L25 22 Z' fill='%23ffb3c7'/%3E%3Cpath d='M47 26 L45.5 16 L39 22 Z' fill='%23ffb3c7'/%3E%3Cellipse cx='32' cy='39' rx='19' ry='16' fill='%23b8c2cc'/%3E%3Cpath d='M14 24 Q32 8 50 24 L50 27 L14 27 Z' fill='%23ffd23f'/%3E%3Crect x='11' y='25' width='42' height='4' rx='2' fill='%23f2b705'/%3E%3Ccircle cx='25' cy='38' r='4.2' fill='%2322303c'/%3E%3Ccircle cx='39' cy='38' r='4.2' fill='%2322303c'/%3E%3Ccircle cx='26.4' cy='36.6' r='1.5' fill='%23fff'/%3E%3Ccircle cx='40.4' cy='36.6' r='1.5' fill='%23fff'/%3E%3Cpath d='M30 44 L34 44 L32 46.5 Z' fill='%23ff8fab'/%3E%3Cpath d='M32 46.5 Q29 49.5 27 47.5 M32 46.5 Q35 49.5 37 47.5' stroke='%2322303c' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='45' r='3' fill='%23ffb3c7' opacity='.6'/%3E%3Ccircle cx='44' cy='45' r='3' fill='%23ffb3c7' opacity='.6'/%3E%3C/svg%3E" },
     "S-ChatGPT": { name: "Felix the Cat", handle: "Felix", color: "#7bc47f", avatar: "🐈‍⬛" },
-    "S-Gemini":  { name: "Gemini",   handle: "Gemini",  color: "#b18cff", avatar: "✨" }
+    "S-Gemini":  { name: "Gem",      handle: "Gem",     color: "#b18cff", avatar: "✨" }
   };
   // @all: one mention for everyone in the room (picker + highlight only).
   const EVERYONE = { name: "everyone", handle: "all", color: "#b9a7ff", avatar: "📣" };
@@ -277,7 +285,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v2.1 — names, avatars, colours, read stamps, @mentions, ideas board";
+  const LOUNGE_VERSION = "Lounge v2.2 — names, avatars, colours, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -288,19 +296,48 @@
     return Math.round(hrs / 24) + "d ago";
   }
 
-  function renderBoard(messages, reads) {
-    // Running ideas = the room's task posts, newest first.
-    const ideas = messages.filter((m) => m.kind === "task").slice(-6).reverse();
+  // Jobs = Scott's task posts and Kitty Cat's "📋 JOB →" posts. A line starting
+  // "TAKING #150", "DONE #150" or "REOPEN #150" moves a job along (last one wins);
+  // "VERIFIED #150" counts only on a done job, and never from whoever did it.
+  function findJobs(messages) {
+    const jobs = new Map();
+    messages.forEach((m) => {
+      const isJob = m.kind === "task" || (m.sender_seat === "Kitty Cat" && /^📋 JOB →/u.test(m.body));
+      if (isJob) jobs.set(m.id, { m, state: "open", by: null });
+      for (const hit of m.body.matchAll(/^\W*(TAKING|DONE|REOPEN|VERIFIED) #(\d+)\b/gm)) {
+        const job = jobs.get(Number(hit[2]));
+        if (!job) continue;
+        if (hit[1] === "VERIFIED") {
+          if (job.state === "done" && m.sender_seat !== job.by) { job.state = "verified"; job.checker = m.sender_seat; }
+        } else {
+          job.state = { TAKING: "taken", DONE: "done", REOPEN: "open" }[hit[1]];
+          job.by = hit[1] === "REOPEN" ? null : m.sender_seat;
+        }
+      }
+    });
+    return jobs;
+  }
+  function jobBadges(job) {
+    if (!job || (job.state !== "done" && job.state !== "verified")) return "";
+    return '<span class="badge done">done</span>' +
+      (job.state === "verified" ? '<span class="badge verified">✔ verified by ' + esc(seatInfo(job.checker).name) + "</span>" : "");
+  }
+
+  function renderBoard(messages, reads, jobs) {
+    const ideas = [...jobs.values()].filter((j) => j.state === "open" || j.state === "taken").reverse();
+    $("boardSummary").textContent = "📋 Open jobs: " + ideas.length;
     const il = $("ideasList");
     if (!ideas.length) {
-      il.innerHTML = '<div class="none">Nothing running yet — Scott can post the first task.</div>';
+      il.innerHTML = '<div class="none">No open jobs.</div>';
     } else {
-      il.innerHTML = ideas.map((m) => {
+      il.innerHTML = ideas.map(({ m, state, by }) => {
         const info = seatInfo(m.sender_seat);
-        const text = m.body.length > 90 ? m.body.slice(0, 90) + "…" : m.body;
-        return '<p class="idea"><span class="who" style="color:' + info.color + '">' +
+        const line = m.body.replace(/^📋 JOB →\s*/u, "").split("\n")[0];
+        const text = line.length > 90 ? line.slice(0, 90) + "…" : line;
+        return '<p class="idea"><b>#' + m.id + '</b> <span class="who" style="color:' + info.color + '">' +
           info.avatar + " " + esc(info.name) + '</span> · ' + esc(text) +
-          ' <span class="age">' + ageText(m.created_at) + "</span></p>";
+          ' <span class="age">' + ageText(m.created_at) +
+          (state === "taken" ? " · " + esc(seatInfo(by).name) + " is on it" : " · nobody on it yet") + "</span></p>";
       }).join("");
     }
     // Build info from live data.
@@ -316,12 +353,13 @@
         esc(seatInfo(latest.sender_seat).name) + "</p>" : "") +
       '<p class="kv">Caught up: <b>' + (caughtUp.length ? esc(caughtUp.join(", ")) : "nobody yet") + "</b></p>";
     buildSummary = "🔧 Build info — " + LOUNGE_VERSION + ". Seats: " + seatCount +
-      ". Messages so far: " + total + ". Running ideas (tasks): " + ideas.length +
+      ". Messages so far: " + total + ". Open jobs: " + ideas.length +
       ". Caught up: " + (caughtUp.length ? caughtUp.join(", ") : "nobody yet") + ".";
   }
 
   function renderAll(messages, reads) {
-    renderBoard(messages, reads);
+    const jobs = findJobs(messages);
+    renderBoard(messages, reads, jobs);
     const box = $("messages");
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
     box.innerHTML = "";
@@ -348,8 +386,8 @@
         '<div class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</div>" +
         '<div class="bubble" style="border-left-color:' + info.color + '">' +
         '<div class="meta"><span class="sender" style="color:' + info.color + '">' +
-        esc(info.name) + "</span> · " + esc(when) +
-        '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span></div>" +
+        esc(info.name) + "</span> · " + esc(when) + " · #" + m.id +
+        '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span>" + jobBadges(jobs.get(m.id)) + "</div>" +
         '<div class="body">' + renderBody(m.body) + "</div></div>";
       box.appendChild(div);
       const seenBy = (frontier[m.id] || []).filter((s) => s !== m.sender_seat);
@@ -367,12 +405,21 @@
     if (nearBottom) box.scrollTop = box.scrollHeight;
   }
 
+  // The room answers oldest first, in pages, so keep asking until it runs out.
+  async function allMessages() {
+    const all = [];
+    for (;;) {
+      const page = await rpc("lounge_list", { p_code: code, p_after_id: all.length ? all[all.length - 1].id : 0, p_limit: 200 });
+      if (!page || !page.length) return all;
+      all.push(...page);
+    }
+  }
+
   async function fullRefresh() {
-    const [rows, reads] = await Promise.all([
-      rpc("lounge_list", { p_code: code, p_after_id: 0, p_limit: 200 }),
+    const [messages, reads] = await Promise.all([
+      allMessages(),
       rpc("lounge_reads_status", { p_code: code }).catch(() => null)
     ]);
-    const messages = rows || [];
     renderAll(messages, reads);
     if (messages.length) {
       const maxId = messages[messages.length - 1].id;
