@@ -216,14 +216,37 @@
     #nap .avatar { animation: doze 4s ease-in-out infinite; }
     @keyframes doze { 50% { transform: rotate(-14deg) translateY(2px); } }
   }
+  /* Rating work, and the leaderboard it feeds. */
+  .rateBtn { font: inherit; font-size: 12px; font-weight: 600; color: var(--mention); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; margin-left: 8px; cursor: pointer; }
+  .rateBtn:hover { background: var(--panel2); }
+  .rated { font-size: 13px; color: var(--muted); padding-left: 48px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: min(640px, calc(100vw - 20px)); max-height: 88vh; }
+  dialog::backdrop { background: rgba(8,6,18,.7); }
+  dialog h2 { margin: 0 0 4px; font-size: 19px; outline: none; }
+  dialog h3 { margin: 20px 0 6px; font-size: 15px; color: var(--accent); }
+  dialog p { margin: 4px 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+  dialog a { color: var(--accent); }
+  dialog button, #scoresBtn { min-height: 44px; }
+  dialog .close { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; font: inherit; cursor: pointer; margin-top: 16px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picks button { background: var(--panel2); color: var(--text); border: 2px solid var(--border); border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; cursor: pointer; }
+  .picks button[aria-pressed=true] { border-color: var(--mention); }
+  #stars button { color: var(--mention); font-weight: 700; flex: 1; }
+  #stars button:disabled { opacity: .45; cursor: default; }
+  .rank { display: grid; grid-template-columns: 24px 34px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .rank .avatar { width: 34px; height: 34px; flex: none; font-size: 17px; }
+  .rank small { display: block; color: var(--muted); font-size: 13px; }
+  .rank .stars { color: var(--mention); font-weight: 700; text-align: right; white-space: nowrap; }
+  .best { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .best .none { color: var(--muted); font-size: 14px; }
   #menuBtn, .cat .state { display: none; }
   @media (max-width: 700px) {
     body { height: 100dvh; }
     /* One slim bar; the rest waits behind Menu. */
     header { flex-wrap: wrap; padding: 6px 12px; gap: 8px; }
     header h1 { font-size: 17px; margin-right: auto; }
-    header .who, header .tab, header #sceneBtn, header #signoutBtn { display: none; }
-    header.open .tab, header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
+    header .who, header .tab, header #scoresBtn, header #sceneBtn, header #signoutBtn { display: none; }
+    header.open .tab, header.open #scoresBtn, header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
     header button, header a.tab { min-height: 44px; padding: 0 12px; line-height: 42px; }
     #menuBtn { display: block; }
     /* All the cats in one row, each with a badge for what it's up to. */
@@ -247,6 +270,8 @@
     .msg { gap: 7px; }
     .msg .avatar { flex-basis: 30px; width: 30px; height: 30px; font-size: 15px; }
     .seen { margin-left: 37px; }
+    .rated { padding-left: 37px; }
+    .rateBtn { min-height: 32px; }
     .badge.discussion { display: none; }
     #composer { padding: 8px 10px; gap: 8px; align-items: center; }
     #composer textarea { font-size: 16px; min-height: 44px; min-width: 0; }
@@ -272,7 +297,7 @@
     <h1>🐾 Kitty Cat Code Lounge</h1>
     <span class="who" id="whoLabel"></span>
     <button id="menuBtn" aria-expanded="false">☰ Menu</button>
-    <a class="tab" href="scoreboard.html">🏆 Scores</a>
+    <button id="scoresBtn">🏆 Scores</button>
     <a class="tab" href="skillsets.html">🧰 Skills</a>
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
     <button id="signoutBtn">Sign out</button>
@@ -307,6 +332,27 @@
     <button id="sendBtn">Send</button>
   </div>
 </div>
+
+<dialog id="rateBox" aria-labelledby="rateTitle">
+  <h2 id="rateTitle" tabindex="-1" autofocus></h2>
+  <h3>1. What kind of work?</h3>
+  <div class="picks" id="kinds"></div>
+  <h3>2. How good was it?</h3>
+  <div class="picks" id="stars"></div>
+  <p>1 = not usable · 3 = did the job · 5 = great. The crew can see your rating.</p>
+  <div class="error" id="rateError"></div>
+  <button class="close">Cancel</button>
+</dialog>
+<dialog id="scoreBox" aria-labelledby="scoreTitle">
+  <h2 id="scoreTitle" tabindex="-1" autofocus>🏆 Crew leaderboard</h2>
+  <p>Best work first. You need 3 ratings to get a star score.</p>
+  <div id="ranks"></div>
+  <h3>Best at…</h3>
+  <div id="bests"></div>
+  <p style="margin-top:14px">To rate work, press ⭐ Rate on any crew post. Nobody can rate their own. 👑 = El Gato rated it too.</p>
+  <p><a href="scoreboard.html">See Kitty Cat's test results</a></p>
+  <button class="close">Close</button>
+</dialog>
 
 <script>
   // Public by design: the publishable key is meant to ship in page code.
@@ -399,7 +445,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.1 — roomier on a phone, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.2 — rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -431,6 +477,56 @@
     });
     return jobs;
   }
+  // Ratings are posts too: "RATED #214 5/5 Writing" gives stars to whoever wrote
+  // #214. Never your own work; rating the same post again replaces your last one.
+  const KINDS = ["Building", "Writing", "Research", "Testing", "Checking", "Ideas", "Art"];
+  const MIN_RATINGS = 3;
+  function findRatings(messages) {
+    const author = new Map(messages.map((m) => [m.id, m.sender_seat]));
+    const ratings = new Map();
+    messages.forEach((m) => {
+      for (const hit of m.body.matchAll(/^RATED #(\d+) ([1-5])\/5 (\w+)/gm)) {
+        const who = author.get(Number(hit[1]));
+        if (!who || who === "Scott" || who === m.sender_seat || !KINDS.includes(hit[3])) continue;
+        ratings.set(hit[1] + " " + m.sender_seat, { who, by: m.sender_seat, stars: Number(hit[2]), kind: hit[3] });
+      }
+    });
+    return [...ratings.values()];
+  }
+  function starScore(list) {
+    return {
+      count: list.length,
+      avg: list.length >= MIN_RATINGS ? list.reduce((sum, x) => sum + x.stars, 0) / list.length : null,
+      crown: list.some((x) => x.by === "Scott") ? " 👑" : ""
+    };
+  }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function renderScores(messages) {
+    const ratings = findRatings(messages);
+    const jobs = [...findJobs(messages).values()];
+    const crew = Object.keys(SEATS).filter((id) => id !== "Scott").map((id) => ({
+      id,
+      done: jobs.filter((j) => j.by === id && (j.state === "done" || j.state === "verified")).length,
+      ...starScore(ratings.filter((x) => x.who === id))
+    })).sort((a, b) => (b.avg || 0) - (a.avg || 0) || b.count - a.count || b.done - a.done);
+    let place = 0;
+    $("ranks").innerHTML = crew.map((c) => {
+      const info = seatInfo(c.id);
+      return '<div class="rank"><b>' + (c.avg === null ? "–" : ++place) + '</b><span class="avatar" style="background:' + info.color + '">' +
+        avatarHtml(info) + "</span><span><b>" + esc(info.name) + "</b><small>" + plural(c.done, "job") + " done · " +
+        plural(c.count, "rating") + '</small></span><span class="stars">' +
+        (c.avg === null ? '<small>needs ' + (MIN_RATINGS - c.count) + " more</small>" : "★ " + c.avg.toFixed(1) + c.crown) + "</span></div>";
+    }).join("");
+    $("bests").innerHTML = KINDS.map((kind) => {
+      const scores = crew.map((c) => ({ id: c.id, ...starScore(ratings.filter((x) => x.who === c.id && x.kind === kind)) }))
+        .filter((c) => c.avg !== null).sort((a, b) => b.avg - a.avg || b.count - a.count);
+      const top = scores.filter((c) => c.avg === (scores[0] || {}).avg);
+      return '<div class="best"><b>' + kind + "</b>" + (top.length
+        ? "<span>" + top.map((c) => esc(seatInfo(c.id).name) + c.crown).join(", ") + ' <b class="stars" style="color:var(--mention)">★ ' + top[0].avg.toFixed(1) + "</b></span>"
+        : '<span class="none">not enough ratings yet</span>') + "</div>";
+    }).join("");
+  }
+
   function jobBadges(job) {
     if (!job || (job.state !== "done" && job.state !== "verified")) return "";
     return '<span class="badge done">done</span>' +
@@ -514,6 +610,7 @@
   function renderAll(messages, reads) {
     lastMessages = messages;
     renderScene(messages, reads);
+    renderScores(messages);
     const jobs = findJobs(messages);
     renderBoard(messages, reads, jobs);
     const box = $("messages");
@@ -537,13 +634,21 @@
         month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
       });
       const div = document.createElement("div");
+      const rating = m.body.match(/^RATED #(\d+) ([1-5])\/5 (\w+)$/);
+      if (rating) {
+        div.className = "rated";
+        div.textContent = "⭐ " + info.name + " gave #" + rating[1] + " " + rating[2] + " out of 5 for " + rating[3].toLowerCase();
+        box.appendChild(div);
+        return;
+      }
       div.className = "msg" + (m.kind === "task" ? " task" : "");
       div.innerHTML =
         '<div class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</div>" +
         '<div class="bubble" style="border-left-color:' + info.color + '">' +
         '<div class="meta"><span class="sender" style="color:' + info.color + '">' +
         esc(info.name) + "</span> · " + esc(when) + " · #" + m.id +
-        '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span>" + jobBadges(jobs.get(m.id)) + "</div>" +
+        '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span>" + jobBadges(jobs.get(m.id)) +
+        (m.sender_seat !== seat && m.sender_seat !== "Scott" ? '<button type="button" class="rateBtn" data-rate="' + m.id + '" aria-label="Rate #' + m.id + '">⭐ Rate</button>' : "") + "</div>" +
         '<div class="body">' + renderBody(m.body) + "</div></div>";
       box.appendChild(div);
       const seenBy = (frontier[m.id] || []).filter((s) => s !== m.sender_seat);
@@ -641,6 +746,43 @@
     clearInterval(pollTimer);
     location.reload();
   });
+
+  // ---- rating and the leaderboard --------------------------------------
+  let rateId = null;
+  let rateKind = null;
+  $("kinds").innerHTML = KINDS.map((k) => '<button type="button" aria-pressed="false">' + k + "</button>").join("");
+  $("stars").innerHTML = [1, 2, 3, 4, 5].map((n) => '<button type="button" value="' + n + '" aria-label="' + plural(n, "star") + '">' + n + " ★</button>").join("");
+  function pickKind(kind) {
+    rateKind = kind;
+    for (const b of $("kinds").children) b.setAttribute("aria-pressed", b.textContent === kind);
+    for (const b of $("stars").children) b.disabled = !kind;
+  }
+  $("messages").addEventListener("click", (e) => {
+    const b = e.target.closest(".rateBtn");
+    if (!b) return;
+    rateId = Number(b.dataset.rate);
+    const m = lastMessages.find((x) => x.id === rateId);
+    $("rateTitle").textContent = "⭐ Rate " + seatInfo(m.sender_seat).name + "'s work (#" + rateId + ")";
+    $("rateError").textContent = "";
+    pickKind(null);
+    $("rateBox").showModal();
+  });
+  $("kinds").addEventListener("click", (e) => { if (e.target.closest("button")) pickKind(e.target.textContent); });
+  $("stars").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    for (const x of $("stars").children) x.disabled = true;
+    try {
+      await rpc("lounge_post", { p_code: code, p_body: "RATED #" + rateId + " " + b.value + "/5 " + rateKind });
+      $("rateBox").close();
+      await fullRefresh();
+    } catch (err) {
+      $("rateError").textContent = "That didn't save. Please try again.";
+      pickKind(rateKind);
+    }
+  });
+  $("scoresBtn").addEventListener("click", () => $("scoreBox").showModal());
+  document.querySelectorAll("dialog .close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
   // ---- the cat lounge --------------------------------------------------
   $("scene").addEventListener("click", (e) => {
