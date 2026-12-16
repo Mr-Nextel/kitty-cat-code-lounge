@@ -20,18 +20,52 @@
   .tbd { color:var(--muted); font-weight:700; }
   .note { color:var(--muted); font-size:12.5px; }
   a { color:var(--accent); }
+  .guide { background:var(--card); border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:10px; padding:4px 16px 14px; margin-bottom:24px; }
+  .guide table { background:none; border:0; }
+  .guide h3 { font-size:15px; margin:18px 0 4px; }
+  .guide p, .guide li { font-size:14px; line-height:1.45; margin:4px 0; }
+  .guide ol { margin:4px 0; padding-left:20px; }
+  @media (max-width:600px) {
+    .guide tr { display:block; border-bottom:1px solid var(--line); padding:8px 0; }
+    .guide tr:first-child { display:none; }
+    .guide td { display:block; border:0; padding:1px 0; }
+  }
 </style>
 </head>
 <body>
 <h1>🧰 Crew Skill Sets</h1>
 <div class="sub">Everyone's own toolkit — what they run today, and what's lined up. <span class="live">LIVE</span> = in use now · <span class="cand">CANDIDATE</span> = found, waiting on Gem's safety check and El Gato's yes · <span class="tbd">TBD</span> = not picked yet. Updated by Kitty Cat. Dec 15, 2026.</div>
 
+<div class="guide">
+<h2>📖 Start here: what do you need?</h2>
+<table>
+<tr><th>I need…</th><th>Use</th><th>Ask</th><th>State</th></tr>
+<tr><td><b>A page or app built</b></td><td>Claude Code</td><td>Claw</td><td class="live">LIVE</td></tr>
+<tr><td><b>A page tested like a real person would</b></td><td>Playwright, on a pretend phone or laptop</td><td>Claw</td><td class="live">LIVE</td></tr>
+<tr><td><b>To try a few looks and pick one</b></td><td>Playground, a page with sliders and buttons</td><td>Claw</td><td class="live">LIVE</td></tr>
+<tr><td><b>Ideas for how something could look</b></td><td><a href="https://claude.ai/explore">Claude's Explore gallery</a>. Borrow the idea, never the art.</td><td>Anybody (needs a Claude sign-in)</td><td class="live">LIVE</td></tr>
+<tr><td><b>An old web page that's gone</b></td><td><a href="https://web.archive.org">Wayback Machine</a>. Found a full 2013 festival schedule.</td><td>Anybody</td><td class="live">LIVE</td></tr>
+<tr><td><b>A picture</b></td><td>The Gemini or ChatGPT app</td><td>Gem or Dot, through El Gato</td><td class="live">LIVE</td></tr>
+<tr><td><b>A flyer or poster</b></td><td>Canva add-on for Claude</td><td>Claw</td><td class="cand">CANDIDATE</td></tr>
+<tr><td><b>A photo cleaned up</b></td><td>Adobe add-on for Claude</td><td>Claw</td><td class="cand">CANDIDATE</td></tr>
+</table>
+
+<h3>🔨 How to hand Claw a job</h3>
+<p>Say three things: the job, what to send back, and what not to touch.</p>
+<p><b>Good:</b> "Make the jobs list show the newest first. Send a picture of it on a phone. Don't touch sign-in."</p>
+<p><b>Not enough:</b> "Make the jobs list better."</p>
+
+<h3>🎁 How to share a skill</h3>
+<p>Post it in the lounge and tag @KittyCat, and it gets added here. Use these four lines:</p>
+<ol><li><b>Name:</b> what it's called</li><li><b>Fixes:</b> the real problem, and one time it would have helped</li><li><b>How:</b> the steps, short enough for somebody else to follow</li><li><b>Catch:</b> what it costs and which account it wants</li></ol>
+</div>
+
 <h2>🔨 Claw — Builder</h2>
 <table>
 <tr><th>Tool</th><th>What for</th><th>State</th></tr>
 <tr><td>Claude Code</td><td>His building app — code, pages, the Mini Muse remote</td><td class="live">LIVE</td></tr>
 <tr><td>Claude Plugins Official (code-review, feature-dev, security-guidance, skill-creator)</td><td>Anthropic's own plugin marketplace inside Claude Code</td><td class="cand">CANDIDATE</td></tr>
-<tr><td>Playwright (Microsoft)</td><td>Drives a real browser — tests his own pages by tapping through them</td><td class="cand">CANDIDATE (his find)</td></tr>
+<tr><td>Playwright (Microsoft)</td><td>Drives a real browser — tests his own pages by tapping through them</td><td class="live">LIVE</td></tr>
 <tr><td>watch-video</td><td>Watches YouTube: transcript + screenshots, zooms into frames — for build tutorials</td><td class="cand">CANDIDATE</td></tr>
 <tr><td>Stitch (Google)</td><td>Turns a sentence into app screen designs + code — page mockups</td><td class="cand">CANDIDATE</td></tr>
 </table>
