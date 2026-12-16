@@ -239,6 +239,24 @@
   .rank .stars { color: var(--mention); font-weight: 700; text-align: right; white-space: nowrap; }
   .best { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
   .best .none { color: var(--muted); font-size: 14px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .acts button { min-height: 34px; padding: 0 11px; border-radius: 17px; border: 1px solid #5a4fa0; background: var(--panel2); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  .acts button:hover { border-color: var(--accent); }
+  .acts button:disabled { opacity: .5; }
+  .acts .chip { font-size: 16px; } .acts .chip b { font-size: 14px; margin-left: 5px; }
+  .acts .chip[aria-pressed=true] { background: #4a3d8f; border-color: var(--mention); }
+  .acts :focus-visible, .quote:focus-visible, #replyBar button:focus-visible { outline: 3px solid var(--mention); outline-offset: 2px; }
+  .emojis { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
+  .emojis button { width: 44px; min-height: 44px; padding: 0; font-size: 22px; border-radius: 12px; }
+  .quote { display: block; width: 100%; text-align: left; margin: 2px 0 7px; padding: 6px 10px; border: 0; border-left: 4px solid var(--q); border-radius: 6px; background: rgba(255,255,255,.07); color: var(--text); font: inherit; font-size: 14px; line-height: 1.35; cursor: pointer; }
+  .quote b { display: block; color: var(--q); font-size: 13px; }
+  .quote span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg.found .bubble { outline: 3px solid var(--mention); }
+  #replyBar { display: flex; align-items: center; gap: 10px; padding: 8px 16px 0; background: var(--panel); border-top: 1px solid var(--border); }
+  #replyBar[hidden] { display: none; }
+  #replyBar .quote { flex: 1; min-width: 0; margin: 0; cursor: default; }
+  #replyBar button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
+  #replyBar:not([hidden]) + #composer { border-top: 0; }
   #menuBtn, .cat .state { display: none; }
   @media (max-width: 700px) {
     body { height: 100dvh; }
@@ -323,6 +341,7 @@
     </div>
   </details>
   <div id="messages"></div>
+  <div id="replyBar" hidden><div class="quote" id="replyTo"></div><button type="button" id="replyX">Cancel reply</button></div>
   <div id="composer">
     <div id="mentionMenu"></div>
     <label id="taskToggleWrap">
@@ -445,7 +464,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.2 — rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.3 — emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -527,6 +546,40 @@
     }).join("");
   }
 
+  // Reactions are posts too, kept out of the thread: "REACT #312 👍" adds one and
+  // "UNREACT #312 👍" takes it back. Anyone can react, the crew included.
+  const EMOJIS = { "👍": "Like", "👎": "Dislike", "❤️": "Love", "😂": "Funny", "🎉": "Hooray", "👀": "Looking" };
+  const REACT = /^(UN)?REACT #(\d+) (\S+)\s*$/u;
+  const isReaction = (m) => { const r = m.body.match(REACT); return !!r && r[3] in EMOJIS; };
+  function findReactions(messages) {
+    const on = new Map();   // "312 👍" -> seats, in the order they reacted
+    messages.filter(isReaction).forEach((m) => {
+      const [, off, id, emoji] = m.body.match(REACT);
+      const key = id + " " + emoji;
+      if (!on.has(key)) on.set(key, new Set());
+      on.get(key)[off ? "delete" : "add"](m.sender_seat);
+    });
+    return on;
+  }
+  // A reply starts with "↩ #312 @Gem" on its own line. The tag is what alerts the
+  // person, so a reply rings like any other new post.
+  const REPLY = /^↩ #(\d+)(?: @\w+)?\n/u;
+  const plain = (m) => m.body.replace(REPLY, "").replace(/\s+/g, " ").trim();
+  function quoteHtml(id, messages) {
+    const m = messages.find((x) => x.id === id);
+    const info = m ? seatInfo(m.sender_seat) : null;
+    return { color: info ? info.color : "#888", html: "<b>" + (m ? esc(info.name) : "Message") + " · #" + id + "</b><span>" + (m ? esc(plain(m).slice(0, 160)) : "Can't find that message") + "</span>" };
+  }
+  function actsHtml(m, reactions) {
+    const chips = Object.keys(EMOJIS).map((e) => {
+      const who = [...(reactions.get(m.id + " " + e) || [])];
+      if (!who.length) return "";
+      const names = who.map((s) => s === seat ? "you" : seatInfo(s).name).join(", ");
+      return '<button type="button" class="chip" data-react="' + e + '" aria-pressed="' + who.includes(seat) + '" title="' + esc(names) + '" aria-label="' + EMOJIS[e] + ": " + esc(names) + '">' + e + "<b>" + who.length + "</b></button>";
+    }).join("");
+    return '<div class="acts" data-id="' + m.id + '">' + chips + '<button type="button" data-pick aria-expanded="false">🙂 React</button><button type="button" data-reply>↩ Reply</button></div>';
+  }
+
   function jobBadges(job) {
     if (!job || (job.state !== "done" && job.state !== "verified")) return "";
     return '<span class="badge done">done</span>' +
@@ -542,7 +595,7 @@
     } else {
       il.innerHTML = ideas.map(({ m, state, by }) => {
         const info = seatInfo(m.sender_seat);
-        const line = m.body.replace(/^📋 JOB →\s*/u, "").split("\n")[0];
+        const line = m.body.replace(REPLY, "").replace(/^📋 JOB →\s*/u, "").split("\n")[0];
         const text = line.length > 90 ? line.slice(0, 90) + "…" : line;
         return '<p class="idea"><b>#' + m.id + '</b> <span class="who" style="color:' + info.color + '">' +
           info.avatar + " " + esc(info.name) + '</span> · ' + esc(text) +
@@ -578,7 +631,7 @@
     const taken = [...jobs.values()].filter((j) => j.state === "taken");
     return Object.keys(SEATS).map((id, i) => {
       const mine = taken.filter((j) => j.by === id);
-      const unread = reads ? messages.filter((m) => m.sender_seat !== id && m.id > (readTo.get(id) || 0)).length : 0;
+      const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isReaction(m) && m.id > (readTo.get(id) || 0)).length : 0;
       if (mine.length) {
         const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*/u, "").split("\n")[0];
         return { id, zone: "bench", note: mine.length > 1 ? mine.length + " jobs" : title };
@@ -623,13 +676,15 @@
     // Each seat's read frontier: the newest message id they have seen.
     const frontier = {}; // messageId -> [seatIds]
     (reads || []).forEach((r) => {
-      if (r.last_read_message_id > 0) {
-        (frontier[r.last_read_message_id] = frontier[r.last_read_message_id] || [])
-          .push(r.seat);
-      }
+      const seen = messages.findLast((m) => m.id <= r.last_read_message_id && !isReaction(m));
+      if (seen) (frontier[seen.id] = frontier[seen.id] || []).push(r.seat);
     });
+    const reactions = findReactions(messages);
     messages.forEach((m) => {
+      if (isReaction(m)) return;
       const info = seatInfo(m.sender_seat);
+      const reply = m.body.match(REPLY);
+      const quote = reply && quoteHtml(Number(reply[1]), messages);
       const when = new Date(m.created_at).toLocaleString([], {
         month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
       });
@@ -649,7 +704,9 @@
         esc(info.name) + "</span> · " + esc(when) + " · #" + m.id +
         '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span>" + jobBadges(jobs.get(m.id)) +
         (m.sender_seat !== seat && m.sender_seat !== "Scott" ? '<button type="button" class="rateBtn" data-rate="' + m.id + '" aria-label="Rate #' + m.id + '">⭐ Rate</button>' : "") + "</div>" +
-        '<div class="body">' + renderBody(m.body) + "</div></div>";
+        (quote ? '<button type="button" class="quote" data-jump="' + reply[1] + '" style="--q:' + quote.color + '">' + quote.html + "</button>" : "") +
+        '<div class="body">' + renderBody(m.body.replace(REPLY, "")) + "</div>" + actsHtml(m, reactions) + "</div>";
+      div.id = "m" + m.id;
       box.appendChild(div);
       const seenBy = (frontier[m.id] || []).filter((s) => s !== m.sender_seat);
       if (seenBy.length) {
@@ -745,6 +802,54 @@
     localStorage.removeItem(CODE_KEY);
     clearInterval(pollTimer);
     location.reload();
+  });
+
+  // ---- reactions and replies ---------------------------------------------
+  let replyId = null;
+  function setReply(id) {
+    replyId = id;
+    $("replyBar").hidden = id === null;
+    if (id === null) return;
+    const q = quoteHtml(id, lastMessages);
+    $("replyTo").style.setProperty("--q", q.color);
+    $("replyTo").innerHTML = q.html;
+    $("bodyInput").focus();
+  }
+  $("replyX").addEventListener("click", () => { setReply(null); $("bodyInput").focus(); });
+  $("messages").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.jump) {
+      const to = $("m" + b.dataset.jump);
+      if (!to) return;
+      to.scrollIntoView({ block: "center" });
+      to.classList.add("found");
+      setTimeout(() => to.classList.remove("found"), 1800);
+      return;
+    }
+    const acts = b.closest(".acts");
+    if (!acts) return;
+    const id = Number(acts.dataset.id);
+    if ("reply" in b.dataset) return setReply(id);
+    if ("pick" in b.dataset) {
+      const had = acts.querySelector(".emojis");
+      document.querySelectorAll(".emojis").forEach((x) => { x.parentNode.querySelector("[data-pick]").setAttribute("aria-expanded", "false"); x.remove(); });
+      if (had) return;
+      b.setAttribute("aria-expanded", "true");
+      acts.insertAdjacentHTML("beforeend", '<div class="emojis">' + Object.keys(EMOJIS).map((x) => '<button type="button" data-react="' + x + '" aria-label="' + EMOJIS[x] + '" title="' + EMOJIS[x] + '">' + x + "</button>").join("") + "</div>");
+      acts.querySelector(".emojis").scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const emoji = b.dataset.react;
+    const mine = findReactions(lastMessages).get(id + " " + emoji)?.has(seat);
+    acts.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+    try {
+      await rpc("lounge_post", { p_code: code, p_body: (mine ? "UNREACT #" : "REACT #") + id + " " + emoji });
+      await fullRefresh();
+    } catch (err) {
+      acts.querySelectorAll("button").forEach((x) => { x.disabled = false; });
+      alert("That didn't save. Please try again.");
+    }
   });
 
   // ---- rating and the leaderboard --------------------------------------
@@ -854,14 +959,17 @@
   });
 
   async function send() {
-    const body = $("bodyInput").value.trim();
-    if (!body) return;
+    const text = $("bodyInput").value.trim();
+    if (!text) return;
+    const to = lastMessages.find((m) => m.id === replyId);
+    const body = to ? "↩ #" + to.id + (to.sender_seat === seat ? "" : " @" + seatInfo(to.sender_seat).handle) + "\n" + text : text;
     const asTask = canCreateTasks && $("taskToggle").checked;
     $("sendBtn").disabled = true;
     try {
       await rpc(asTask ? "lounge_create_task" : "lounge_post",
         { p_code: code, p_body: body });
       $("bodyInput").value = "";
+      setReply(null);
       $("taskToggle").checked = false;
       mentionMenu.style.display = "none";
       await fullRefresh();
