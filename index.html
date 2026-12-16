@@ -216,19 +216,44 @@
     #nap .avatar { animation: doze 4s ease-in-out infinite; }
     @keyframes doze { 50% { transform: rotate(-14deg) translateY(2px); } }
   }
+  #menuBtn, .cat .state { display: none; }
   @media (max-width: 700px) {
-    header { flex-wrap: wrap; }
-    #scene { grid-template-columns: 1fr 1.2fr 1.2fr 48px; background: #2c2355; }
-    .zone { padding: 6px 3px; }
-    .zone h2 { font-size: 12px; }
-    .cats { min-height: 48px; flex-wrap: wrap; align-items: flex-start; gap: 2px; padding-top: 4px; }
-    .cats::before, .cats::after, .cat .torso, .cat small, #jar { display: none; }
-    .cat { width: 44px; min-height: 44px; }
-    .cat .avatar { width: 32px; height: 32px; font-size: 17px; }
-    .cat { width: 52px; }
-    .cat b { font-size: 11px; line-height: 1.1; margin-top: 2px; white-space: normal; }
-    .zone .nobody { font-size: 12px; }
-    #jarText { margin: 8px 0 0; height: auto; font-size: 12px; }
+    body { height: 100dvh; }
+    /* One slim bar; the rest waits behind Menu. */
+    header { flex-wrap: wrap; padding: 6px 12px; gap: 8px; }
+    header h1 { font-size: 17px; margin-right: auto; }
+    header .who, header .tab, header #sceneBtn, header #signoutBtn { display: none; }
+    header.open .tab, header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
+    header button, header a.tab { min-height: 44px; padding: 0 12px; line-height: 42px; }
+    #menuBtn { display: block; }
+    /* All the cats in one row, each with a badge for what it's up to. */
+    #scene:not([hidden]) { display: flex; align-items: flex-start; background: #2c2355; padding: 8px 6px 6px; overflow-x: auto; }
+    .zone, .cats { display: contents; }
+    .zone h2, .zone .nobody, .cats::before, .cats::after, .cat .torso, .cat small, #jar { display: none !important; }
+    .cat { flex: 1 0 48px; min-height: 60px; }
+    .cat .avatar, #nap .avatar { width: 38px; height: 38px; font-size: 20px; transform: none; animation: none; }
+    .cat b { font-size: 11px; line-height: 1.1; margin-top: 5px; white-space: normal; }
+    .cat .state {
+      display: block; position: absolute; top: 25px; left: calc(50% + 4px); z-index: 2; min-width: 19px; height: 19px;
+      padding: 0 4px; border-radius: 10px; border: 2px solid #2c2355; font-size: 11px; font-weight: 700; line-height: 15px;
+      background: #8be28b; color: #10240f;
+    }
+    #bench .state { background: #b97a4a; color: #fff; }
+    #nap .state { background: var(--mention); color: #2b1f00; }
+    #jarText { flex: 1 0 44px; margin: 0; height: auto; font-size: 11px; line-height: 1.1; }
+    #jarText::before { content: "🫙"; display: block; font-size: 26px; line-height: 38px; margin-bottom: 5px; }
+    #board summary { min-height: 44px; line-height: 24px; }
+    #messages { padding: 12px 10px; }
+    .msg { gap: 7px; }
+    .msg .avatar { flex-basis: 30px; width: 30px; height: 30px; font-size: 15px; }
+    .seen { margin-left: 37px; }
+    .badge.discussion { display: none; }
+    #composer { padding: 8px 10px; gap: 8px; align-items: center; }
+    #composer textarea { font-size: 16px; min-height: 44px; min-width: 0; }
+    #composer button { min-height: 44px; padding: 0 14px; }
+    #taskToggleWrap { padding: 0; min-height: 44px; }
+    #taskToggleWrap .long { display: none; }
+    #mentionMenu { left: 10px; bottom: 62px; }
   }
 </style>
 </head>
@@ -246,6 +271,7 @@
   <header>
     <h1>🐾 Kitty Cat Code Lounge</h1>
     <span class="who" id="whoLabel"></span>
+    <button id="menuBtn" aria-expanded="false">☰ Menu</button>
     <a class="tab" href="scoreboard.html">🏆 Scores</a>
     <a class="tab" href="skillsets.html">🧰 Skills</a>
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
@@ -275,7 +301,7 @@
   <div id="composer">
     <div id="mentionMenu"></div>
     <label id="taskToggleWrap">
-      <input type="checkbox" id="taskToggle"> Post as task
+      <input type="checkbox" id="taskToggle"> <span><span class="long">Post as </span>task</span>
     </label>
     <textarea id="bodyInput" placeholder="Say something… type @ to tag someone" rows="1"></textarea>
     <button id="sendBtn">Send</button>
@@ -373,7 +399,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3 — the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.1 — roomier on a phone, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -471,10 +497,11 @@
       const here = cats.filter((c) => c.zone === zone);
       const html = here.map(({ id, note }) => {
         const info = seatInfo(id);
+        const state = { bench: "🛠", sofa: "✓", nap: note.split(" ")[0] }[zone];
         return '<button type="button" class="cat" data-seat="' + esc(id) + '" style="--fur:' + info.color +
           '" title="Tag ' + esc(info.name) + (note ? ": " + esc(note) : "") + '">' +
           '<span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + '</span><span class="torso"></span>' +
-          "<b>" + esc(info.name) + "</b><small>" + esc(note) + "</small></button>";
+          '<span class="state" aria-hidden="true">' + state + "</span><b>" + esc(info.name) + "</b><small>" + esc(note) + "</small></button>";
       }).join("") || '<span class="nobody">' + { bench: "No jobs taken", sofa: "Nobody yet", nap: "All read" }[zone] + "</span>";
       const box = $(zone).querySelector(".cats");
       if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
@@ -624,6 +651,11 @@
     const gap = ta.selectionStart && !/\s$/.test(ta.value.slice(0, ta.selectionStart)) ? " " : "";
     ta.setRangeText(gap + tag, ta.selectionStart, ta.selectionEnd, "end");
     ta.focus();
+  });
+  if (matchMedia("(max-width: 700px)").matches) $("bodyInput").placeholder = "Say something…";
+  $("menuBtn").addEventListener("click", () => {
+    const open = document.querySelector("#room header").classList.toggle("open");
+    $("menuBtn").setAttribute("aria-expanded", open);
   });
   function showScene(show) {
     $("scene").hidden = !show;
