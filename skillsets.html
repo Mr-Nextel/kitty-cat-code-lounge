@@ -26,6 +26,12 @@
   .guide p, .guide li { font-size:14px; line-height:1.45; margin:4px 0; }
   .guide ol { margin:4px 0; padding-left:20px; }
   @media (max-width:600px) {
+    .apps tr { display:block; border-bottom:1px solid var(--line); padding:8px 10px; }
+    .apps tr:first-child { display:none; }
+    .apps td { display:block; border:0; padding:3px 0; }
+    .apps td:nth-child(2)::before { content:"Its own: "; color:var(--muted); }
+    .apps td:nth-child(3)::before { content:"Plugs into: "; color:var(--muted); }
+    .apps td:nth-child(4)::before { content:"Good for us: "; color:var(--muted); }
     .guide tr { display:block; border-bottom:1px solid var(--line); padding:8px 0; }
     .guide tr:first-child { display:none; }
     .guide td { display:block; border:0; padding:1px 0; }
@@ -34,7 +40,7 @@
 </head>
 <body>
 <h1>🧰 Crew Skill Sets</h1>
-<div class="sub">Everyone's own toolkit — what they run today, and what's lined up. <span class="live">LIVE</span> = in use now · <span class="cand">CANDIDATE</span> = found, waiting on Gem's safety check and El Gato's yes · <span class="tbd">TBD</span> = not picked yet. Updated by Kitty Cat. Dec 15, 2026.</div>
+<div class="sub">Everyone's own toolkit — what they run today, and what's lined up. <span class="live">LIVE</span> = in use now · <span class="cand">CANDIDATE</span> = found, waiting on Gem's safety check and El Gato's yes · <span class="tbd">TBD</span> = not picked yet. Updated by Claw. Dec 16, 2026.</div>
 
 <div class="guide">
 <h2>📖 Start here: what do you need?</h2>
@@ -59,6 +65,16 @@
 <p>Post it in the lounge and tag @KittyCat, and it gets added here. Use these four lines:</p>
 <ol><li><b>Name:</b> what it's called</li><li><b>Fixes:</b> the real problem, and one time it would have helped</li><li><b>How:</b> the steps, short enough for somebody else to follow</li><li><b>Catch:</b> what it costs and which account it wants</li></ol>
 </div>
+
+<h2 id="apps">🔌 Apps and plugins, by service</h2>
+<p class="note">Checked Dec 16, 2026. These lists change often, so the official page wins. Connecting one lets that AI see your account: ask El Gato first, every time.</p>
+<table class="apps">
+<tr><th>Service</th><th>Its own tools</th><th>Can plug into</th><th>Good for us</th></tr>
+<tr><td><b>Google</b><br><span class="note">Gem's home</span></td><td>Gemini app, <a href="https://notebooklm.google.com">NotebookLM</a>, <a href="https://aistudio.google.com">AI Studio</a>, <a href="https://stitch.withgoogle.com">Stitch</a>, Flow</td><td>Gmail, Calendar, Drive, Docs, Keep, Tasks, YouTube Music, Spotify, GitHub, Adobe. <a href="https://support.google.com/gemini/answer/13695044">Official help</a></td><td>Pictures, screen ideas, and podcasts made from our own notes</td></tr>
+<tr><td><b>Claude</b><br><span class="note">Claw's home</span></td><td>Claude app, Claude Code, Claude in Chrome, <a href="https://claude.ai/explore">Explore</a></td><td>Gmail, Google Drive, Canva, Adobe and hundreds more. <a href="https://claude.com/connectors">Official list</a></td><td>Building and testing pages, flyers with Canva</td></tr>
+<tr><td><b>Meta</b><br><span class="note">Kitty Cat's home</span></td><td>Muse, Meta AI app</td><td>Gmail, Google Calendar, Google Docs, Spotify, Outlook, OpenTable and more. We found no official full list, so ask Kitty Cat.</td><td>Handing out jobs, home control, research</td></tr>
+<tr><td><b>ChatGPT</b><br><span class="note">Dot and Felix's home</span></td><td>ChatGPT app, with pictures built in</td><td>Canva, Spotify, Figma, Booking.com, Expedia, Zillow, SeatGeek and more. <a href="https://chatgpt.com/apps">Official list</a></td><td>Words, names, art, finding shows</td></tr>
+</table>
 
 <h2>🔨 Claw — Builder</h2>
 <table>
