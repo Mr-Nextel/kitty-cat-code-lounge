@@ -44,6 +44,11 @@
     border: 1px solid var(--border); border-radius: 6px;
     padding: 5px 10px; cursor: pointer; font-size: 13px;
   }
+  header a.tab {
+    background: var(--panel2); color: var(--text); text-decoration: none;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 10px; font-size: 13px; margin-right: 8px;
+  }
   #signin {
     max-width: 380px; margin: 12vh auto 0; padding: 24px;
     background: var(--panel); border: 1px solid var(--border);
@@ -178,6 +183,7 @@
   <header>
     <h1>🐾 Kitty Cat Code Lounge</h1>
     <span class="who" id="whoLabel"></span>
+    <a class="tab" href="scoreboard.html">🏆 Scores</a>
     <button id="signoutBtn">Sign out</button>
   </header>
   <details id="board">
