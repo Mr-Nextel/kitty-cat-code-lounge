@@ -216,6 +216,26 @@
     #nap .avatar { animation: doze 4s ease-in-out infinite; }
     @keyframes doze { 50% { transform: rotate(-14deg) translateY(2px); } }
   }
+  /* Who's on what: one row per seat with a job taken, quiet seats on one line. */
+  #who { background: var(--panel); border-bottom: 1px solid var(--border); }
+  #who[hidden] { display: none; }
+  #who summary { padding: 10px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  #who summary span { color: var(--muted); font-weight: 400; }
+  #whoRows { padding: 0 14px 10px; }
+  .wrow { display: grid; grid-template-columns: 150px 1fr 120px 130px; gap: 10px; align-items: center; padding: 7px 8px; }
+  .wrow + .wrow { border-top: 1px solid var(--border); }
+  .wrow .seat { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+  .wrow .seat .avatar { width: 26px; height: 26px; font-size: 15px; flex: none; }
+  .wrow a { color: var(--text); text-decoration: none; }
+  .wrow a:hover { text-decoration: underline; }
+  .wrow .id { color: var(--accent); font-weight: 600; margin-right: 4px; }
+  .wrow .wsince, .wrow .wseen, .wquiet { font-size: 13px; color: var(--muted); }
+  .wrow .wsince, .wrow .wseen { white-space: nowrap; }
+  .wrow .wseen b, .wquiet b { color: #6fdc8c; font-weight: 600; }
+  .wrow.quiet { opacity: .55; }
+  .wrow.quiet .wseen b, .wquiet b.old { color: var(--mention); }
+  .wquiet { padding: 8px 8px 0; border-top: 1px solid var(--border); }
+  #whoRows > .wquiet:first-child { border-top: 0; }
   /* Rating work, and the leaderboard it feeds. */
   .rateBtn { font: inherit; font-size: 12px; font-weight: 600; color: var(--mention); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; margin-left: 8px; cursor: pointer; }
   .rateBtn:hover { background: var(--panel2); }
@@ -259,6 +279,10 @@
   #replyBar:not([hidden]) + #composer { border-top: 0; }
   #menuBtn, .cat .state { display: none; }
   @media (max-width: 700px) {
+    #who summary { min-height: 44px; line-height: 24px; }
+    .wrow { grid-template-columns: 1fr auto; grid-template-areas: "seat wseen" "job job" "wsince wsince"; gap: 2px 8px; }
+    .wrow .seat { grid-area: seat; } .wrow .job { grid-area: job; padding-left: 34px; }
+    .wrow .wsince { grid-area: wsince; padding-left: 34px; font-size: 12px; } .wrow .wseen { grid-area: wseen; text-align: right; }
     body { height: 100dvh; }
     /* One slim bar; the rest waits behind Menu. */
     header { flex-wrap: wrap; padding: 6px 12px; gap: 8px; }
@@ -326,6 +350,10 @@
     <div class="zone" id="nap"><h2>📬 Has mail</h2><div class="cats"></div></div>
     <div class="zone"><h2>Wins</h2><div id="jar" aria-hidden="true"></div><div id="jarText"></div></div>
   </section>
+  <details id="who">
+    <summary id="whoSummary">👀 Who's on what</summary>
+    <div id="whoRows"></div>
+  </details>
   <details id="board">
     <summary id="boardSummary">📋 Open jobs</summary>
     <div id="boardCards">
@@ -491,6 +519,7 @@
         } else {
           job.state = { TAKING: "taken", DONE: "done", REOPEN: "open" }[hit[1]];
           job.by = hit[1] === "REOPEN" ? null : m.sender_seat;
+          job.since = m.created_at;
         }
       }
     });
@@ -639,8 +668,36 @@
       return unread ? { id, zone: "nap", note: (unread > 99 ? "99+" : unread) + " to read" } : { id, zone: "sofa", note: i % 2 ? "All clear here." : "Watching the door." };
     });
   }
+  // Who's on what: the job each seat has taken, when, and when it last posted.
+  // Quiet = no post for 12 hours. Reads the same jobs as the cat room.
+  const QUIET_HOURS = 12;
+  function renderWho(messages, jobs) {
+    const lastPost = new Map();
+    messages.forEach((m) => lastPost.set(m.sender_seat, m.created_at));
+    const quiet = (id) => !lastPost.has(id) || Date.now() - new Date(lastPost.get(id)).getTime() > QUIET_HOURS * 3600000;
+    const seen = (id) => lastPost.has(id) ? "posted <b" + (quiet(id) ? ' class="old"' : "") + ">" + ageText(lastPost.get(id)) + "</b>" : "never posted";
+    const taken = [...jobs.values()].filter((j) => j.state === "taken");
+    const crew = Object.keys(SEATS).filter((id) => id !== "Scott");
+    const working = crew.filter((id) => taken.some((j) => j.by === id));
+    const free = crew.filter((id) => !working.includes(id));
+    const rows = working.map((id) => {
+      const mine = taken.filter((j) => j.by === id);
+      const job = mine[mine.length - 1];
+      const info = seatInfo(id);
+      const title = job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*/u, "").split("\n")[0];
+      return '<div class="wrow' + (quiet(id) ? " quiet" : "") + '"><div class="seat"><span class="avatar" style="background:' + info.color + '">' +
+        avatarHtml(info) + "</span>" + esc(info.name) + '</div><div class="job"><a href="#m' + job.m.id + '"><span class="id">#' + job.m.id + "</span>" +
+        esc(title.length > 120 ? title.slice(0, 120) + "…" : title) + "</a>" + (mine.length > 1 ? " (+" + (mine.length - 1) + " more)" : "") +
+        '</div><div class="wsince">taken ' + ageText(job.since || job.m.created_at) + '</div><div class="wseen">' + seen(id) + "</div></div>";
+    });
+    if (free.length) rows.push('<div class="wquiet">💤 No job: ' + free.map((id) => esc(seatInfo(id).name) + " " + seen(id)).join(" · ") + "</div>");
+    const html = rows.join("");
+    if ($("whoRows").dataset.html !== html) { $("whoRows").innerHTML = html; $("whoRows").dataset.html = html; }
+    $("whoSummary").innerHTML = "👀 Who's on what <span>· " + working.length + " working · " + free.length + " with no job</span>";
+  }
   function renderScene(messages, reads) {
     const jobs = findJobs(messages);
+    renderWho(messages, jobs);
     const cats = seatCats(messages, reads, jobs);
     for (const zone of ["bench", "sofa", "nap"]) {
       const here = cats.filter((c) => c.zone === zone);
@@ -900,12 +957,14 @@
     ta.focus();
   });
   if (matchMedia("(max-width: 700px)").matches) $("bodyInput").placeholder = "Say something…";
+  $("who").open = !matchMedia("(max-width: 700px)").matches;
   $("menuBtn").addEventListener("click", () => {
     const open = document.querySelector("#room header").classList.toggle("open");
     $("menuBtn").setAttribute("aria-expanded", open);
   });
   function showScene(show) {
     $("scene").hidden = !show;
+    $("who").hidden = !show;
     $("sceneBtn").textContent = show ? "Hide room" : "Show room";
     $("sceneBtn").setAttribute("aria-expanded", show);
   }
