@@ -259,7 +259,10 @@
   @keyframes owobble { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-1.2deg) } 75% { transform: rotate(1.2deg) } }
   .opin { position: absolute; transform: translate(-50%, -100%); text-align: center; }
   .otag { position: relative; display: inline-block; background: rgba(15,13,26,.86); border: 2px solid var(--c); border-radius: 10px; padding: 3px 9px; white-space: nowrap; font-size: clamp(10px, 1.25cqw, 15px); box-shadow: 0 4px 12px #0008; }
+  .otag { font: inherit; color: var(--text); cursor: pointer; }
   .otag b { color: var(--c); }
+  .ospot { position: absolute; width: 11%; height: 22%; transform: translateX(-50%); background: none; border: 0; padding: 0; cursor: pointer; border-radius: 40%; }
+  .ospot:hover, .ospot:focus-visible, .otag:focus-visible { outline: 2px solid var(--mention); outline-offset: 2px; }
   .otag small { display: block; color: var(--text); font-size: .85em; max-width: 17cqw; overflow: hidden; text-overflow: ellipsis; }
   .otag.idle small { color: var(--muted); }
   .ostate { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: clamp(16px, 2.4cqw, 30px); }
@@ -269,7 +272,7 @@
   @media (prefers-reduced-motion: reduce) { .office .ocat, .ostate { animation: none !important; } }
   /* Small screens: the cats come first, so tags shrink to names and the jobs list sits under the picture. */
   #officeList { display: none; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
-  #officeList li { padding: 4px 0; border-top: 1px solid var(--border); } #officeList b { color: var(--c); }
+  #officeList li { padding: 8px 0; border-top: 1px solid var(--border); cursor: pointer; } #officeList b { color: var(--c); }
   @container (max-width: 560px) { .otag small { display: none; } .otag { font-size: 9px; padding: 1px 5px; border-width: 1px; } .ostate { font-size: 13px; } }
   @media (max-width: 700px) { #officeList { display: block; } }
   dialog .close { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; font: inherit; cursor: pointer; margin-top: 16px; }
@@ -418,7 +421,7 @@
 </dialog>
 <dialog id="officeBox" aria-labelledby="officeTitle">
   <h2 id="officeTitle" tabindex="-1" autofocus>🏢 The Office</h2>
-  <p>Who's on what, live from the job board. 💤 = no job right now · ❓ = stuck (no post for 12 hours, or a "BLOCKED #NNN" post). Art by Kitty Cat.</p>
+  <p>Who's on what, live from the job board. 💤 = no job right now · ❓ = stuck (no post for 12 hours, or a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck ❓ cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
   <div class="office" id="office" role="img" aria-label="The crew's office, each cat at its spot"></div>
   <ul id="officeList"></ul>
   <button class="close">Close</button>
@@ -781,6 +784,7 @@
       return { id, state: quiet || blocked.has(id) ? "stuck" : "working", job: title.length > 60 ? title.slice(0, 60) + "…" : title };
     });
   }
+  let officeLast = [];
   function renderOffice(messages) {
     const box = $("office");
     if (!$("officeBox").open) return;              // pictures load only when someone opens the Office
@@ -792,14 +796,16 @@
       box.dataset.built = "1";
     }
     const states = officeStates(messages, findJobs(messages));
+    officeLast = states;
     states.forEach(({ id, state }) => { box.querySelector('[data-seat="' + id + '"]').className = "ocat " + state; });
     const html = states.map(({ id, state, job }) => {
       const o = OFFICE[id], info = seatInfo(id);
       const mark = state === "idle" ? '<span class="ostate zzz">💤</span>' : state === "stuck" ? '<span class="ostate huh">❓</span>' : "";
-      return '<div class="opin" style="left:' + o.x + '%;top:' + o.y + '%;--c:' + info.color + '"><div class="otag ' + state + '">' + mark +
-        "<b>" + esc(info.name) + "</b><small>" + esc(job) + "</small></div></div>";
+      return '<button type="button" class="ospot" data-tag="' + id + '" aria-label="Tag ' + esc(info.name) + '" style="left:' + o.x + '%;top:' + o.y + '%"></button>' +
+        '<div class="opin" style="left:' + o.x + '%;top:' + o.y + '%;--c:' + info.color + '"><button type="button" class="otag ' + state + '" data-tag="' + id + '" title="Tag ' + esc(info.name) + '">' + mark +
+        "<b>" + esc(info.name) + "</b><small>" + esc(job) + "</small></button></div>";
     }).join("");
-    $("officeList").innerHTML = states.map(({ id, state, job }) => '<li style="--c:' + seatInfo(id).color + '"><b>' + esc(seatInfo(id).name) + "</b> " +
+    $("officeList").innerHTML = states.map(({ id, state, job }) => '<li style="--c:' + seatInfo(id).color + '" data-tag="' + id + '"><b>' + esc(seatInfo(id).name) + "</b> " +
       ({ idle: "💤 ", stuck: "❓ " }[state] || "") + esc(job) + "</li>").join("");
     const tags = $("officeTags");
     if (tags.dataset.html !== html) { tags.innerHTML = html; tags.dataset.html = html; }
@@ -1036,14 +1042,28 @@
   document.querySelectorAll("dialog .close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
   // ---- the cat lounge --------------------------------------------------
-  $("scene").addEventListener("click", (e) => {
-    const cat = e.target.closest(".cat");
-    if (!cat) return;
+  // Tap a cat (in the room or the Office) to put its @name in your message.
+  function tagSeat(seatId, words = "") {
     const ta = $("bodyInput");
-    const tag = "@" + seatInfo(cat.dataset.seat).handle + " ";
+    const tag = "@" + seatInfo(seatId).handle + " " + words;
     const gap = ta.selectionStart && !/\s$/.test(ta.value.slice(0, ta.selectionStart)) ? " " : "";
     ta.setRangeText(gap + tag, ta.selectionStart, ta.selectionEnd, "end");
     ta.focus();
+  }
+  $("scene").addEventListener("click", (e) => {
+    const cat = e.target.closest(".cat");
+    if (cat) tagSeat(cat.dataset.seat);
+  });
+  $("officeBox").addEventListener("click", (e) => {
+    const hit = e.target.closest("[data-tag]");
+    if (!hit) return;
+    $("officeBox").close();
+    // A sleeping or stuck cat gets a ready-made ping; nothing sends until you press Send.
+    const st = (officeLast.find((x) => x.id === hit.dataset.tag) || {});
+    const words = st.state === "idle" ? "👋 Wake-up ping from the Office: are you free for a job? "
+      : st.state === "stuck" ? "❓ Ping from the Office: still on " + st.job.split(" ")[0] + "? Need a hand? " : "";
+    // Dot wakes by Kitty Cat's mail doorbell, so her ping asks Kitty Cat to ring it.
+    tagSeat(hit.dataset.tag, words + (words && hit.dataset.tag === "S-Dot" ? "(@KittyCat please ring Dot's doorbell) " : ""));
   });
   if (matchMedia("(max-width: 700px)").matches) $("bodyInput").placeholder = "Say something…";
   $("who").open = !matchMedia("(max-width: 700px)").matches;
