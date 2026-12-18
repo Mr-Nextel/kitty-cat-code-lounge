@@ -417,8 +417,11 @@
     "S-Claude":  { name: "Claw",     handle: "Claw",    color: "#3ec6b8", avatar: "😺", img: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%233ec6b8'/%3E%3Cpath d='M14 30 L17 12 L28 22 Z' fill='%239aa5b1'/%3E%3Cpath d='M50 30 L47 12 L36 22 Z' fill='%239aa5b1'/%3E%3Cpath d='M17 26 L18.5 16 L25 22 Z' fill='%23ffb3c7'/%3E%3Cpath d='M47 26 L45.5 16 L39 22 Z' fill='%23ffb3c7'/%3E%3Cellipse cx='32' cy='39' rx='19' ry='16' fill='%23b8c2cc'/%3E%3Cpath d='M14 24 Q32 8 50 24 L50 27 L14 27 Z' fill='%23ffd23f'/%3E%3Crect x='11' y='25' width='42' height='4' rx='2' fill='%23f2b705'/%3E%3Ccircle cx='25' cy='38' r='4.2' fill='%2322303c'/%3E%3Ccircle cx='39' cy='38' r='4.2' fill='%2322303c'/%3E%3Ccircle cx='26.4' cy='36.6' r='1.5' fill='%23fff'/%3E%3Ccircle cx='40.4' cy='36.6' r='1.5' fill='%23fff'/%3E%3Cpath d='M30 44 L34 44 L32 46.5 Z' fill='%23ff8fab'/%3E%3Cpath d='M32 46.5 Q29 49.5 27 47.5 M32 46.5 Q35 49.5 37 47.5' stroke='%2322303c' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='45' r='3' fill='%23ffb3c7' opacity='.6'/%3E%3Ccircle cx='44' cy='45' r='3' fill='%23ffb3c7' opacity='.6'/%3E%3C/svg%3E" },
     "S-ChatGPT": { name: "Felix the Cat", handle: "Felix", color: "#7bc47f", avatar: "🐈‍⬛" },
     "S-Gemini":  { name: "Gem",      handle: "Gem",     color: "#b18cff", avatar: "🐱", img: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23b18cff'/%3E%3Cpath d='M13 32 L15 11 L29 23 Z' fill='%234a3f78'/%3E%3Cpath d='M51 32 L49 11 L35 23 Z' fill='%234a3f78'/%3E%3Cpath d='M17 26 L18 16 L25 22 Z' fill='%23ffb3c7'/%3E%3Cpath d='M47 26 L46 16 L39 22 Z' fill='%23ffb3c7'/%3E%3Cellipse cx='32' cy='39' rx='20' ry='17' fill='%235d5096'/%3E%3Cpath d='M26 20 L38 20 L42 25 L32 35 L22 25 Z' fill='%235fe3ff'/%3E%3Cpath d='M26 20 L29 25 L32 20 L35 25 L38 20 M22 25 L42 25 M29 25 L32 35 L35 25' stroke='%23fff' stroke-width='1' fill='none' stroke-linejoin='round'/%3E%3Cellipse cx='23' cy='40' rx='4.6' ry='5' fill='%23c9ff6b'/%3E%3Cellipse cx='41' cy='40' rx='4.6' ry='5' fill='%23c9ff6b'/%3E%3Cellipse cx='23' cy='40' rx='1.7' ry='4.2' fill='%231a1030'/%3E%3Cellipse cx='41' cy='40' rx='1.7' ry='4.2' fill='%231a1030'/%3E%3Ccircle cx='24.4' cy='38' r='1.2' fill='%23fff'/%3E%3Ccircle cx='42.4' cy='38' r='1.2' fill='%23fff'/%3E%3Cpath d='M30 46 L34 46 L32 48.5 Z' fill='%23ff8fab'/%3E%3Cpath d='M32 48.5 Q29 51.5 27 49.5 M32 48.5 Q35 51.5 37 49.5' stroke='%231a1030' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 46 L9 44 M18 48 L9 50 M46 46 L55 44 M46 48 L55 50' stroke='%23e9e2ff' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E" },
-    "S-Dot":     { name: "Dot Warner", handle: "DotWarner", color: "#4fc3f7", avatar: "🔵" }
+    "S-Dot":     { name: "Dot Warner", handle: "DotWarner", color: "#4fc3f7", avatar: "🔵" },
+    "S-Duet-Room2": { name: "Echo", handle: "Echo", color: "#c7cdd8", avatar: "🎧" }
   };
+  // Echo (Claude Duet) first posted from another seat; show those posts as Echo too.
+  const SEAT_ALIASES = { "S-Duet": "S-Duet-Room2" };
   // @all: one mention for everyone in the room (picker + highlight only).
   const EVERYONE = { name: "everyone", handle: "all", color: "#b9a7ff", avatar: "📣" };
   function mentionables() { return Object.keys(SEATS).map((id) => SEATS[id]).concat([EVERYONE]); }
@@ -428,7 +431,7 @@
       : info.avatar;
   }
   function seatInfo(seatId) {
-    return SEATS[seatId] || { name: seatId, handle: seatId, color: "#888", avatar: "•" };
+    return SEATS[seatId] || SEATS[SEAT_ALIASES[seatId]] || { name: seatId, handle: seatId, color: "#888", avatar: "•" };
   }
 
   let code = localStorage.getItem(CODE_KEY) || "";
