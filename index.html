@@ -246,7 +246,32 @@
   dialog h3 { margin: 20px 0 6px; font-size: 15px; color: var(--accent); }
   dialog p { margin: 4px 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
   dialog a { color: var(--accent); }
-  dialog button, #scoresBtn { min-height: 44px; }
+  dialog button, #scoresBtn, #officeBtn { min-height: 44px; }
+  /* The Office: Kitty Cat's room, her see-through cats on top, live tags over them. */
+  #officeBox { width: min(1200px, calc(100vw - 20px), calc((88vh - 140px) * 4 / 3 + 24px)); padding: 12px; }
+  .office { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; container-type: inline-size; background: #111; margin-top: 8px; }
+  .office img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .office .ocat { transform-origin: var(--ox) var(--oy); }
+  .office .ocat.working { animation: obob 2.6s ease-in-out infinite; animation-delay: var(--d); }
+  .office .ocat.idle { filter: brightness(.85) saturate(.85); transform: translateY(.35%); }
+  .office .ocat.stuck { animation: owobble 3.2s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes obob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-0.55%) } }
+  @keyframes owobble { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-1.2deg) } 75% { transform: rotate(1.2deg) } }
+  .opin { position: absolute; transform: translate(-50%, -100%); text-align: center; }
+  .otag { position: relative; display: inline-block; background: rgba(15,13,26,.86); border: 2px solid var(--c); border-radius: 10px; padding: 3px 9px; white-space: nowrap; font-size: clamp(10px, 1.25cqw, 15px); box-shadow: 0 4px 12px #0008; }
+  .otag b { color: var(--c); }
+  .otag small { display: block; color: var(--text); font-size: .85em; max-width: 17cqw; overflow: hidden; text-overflow: ellipsis; }
+  .otag.idle small { color: var(--muted); }
+  .ostate { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: clamp(16px, 2.4cqw, 30px); }
+  .ostate.zzz { animation: ozzz 2.6s ease-in-out infinite; } .ostate.huh { animation: ohuh 1.4s ease-in-out infinite; }
+  @keyframes ozzz { 0%,100% { transform: translate(-50%, 0); opacity: .9 } 50% { transform: translate(-30%, -8px); opacity: .5 } }
+  @keyframes ohuh { 0%,100% { transform: translate(-50%, 0) scale(1) } 50% { transform: translate(-50%, -4px) scale(1.15) } }
+  @media (prefers-reduced-motion: reduce) { .office .ocat, .ostate { animation: none !important; } }
+  /* Small screens: the cats come first, so tags shrink to names and the jobs list sits under the picture. */
+  #officeList { display: none; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  #officeList li { padding: 4px 0; border-top: 1px solid var(--border); } #officeList b { color: var(--c); }
+  @container (max-width: 560px) { .otag small { display: none; } .otag { font-size: 9px; padding: 1px 5px; border-width: 1px; } .ostate { font-size: 13px; } }
+  @media (max-width: 700px) { #officeList { display: block; } }
   dialog .close { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; font: inherit; cursor: pointer; margin-top: 16px; }
   .picks { display: flex; flex-wrap: wrap; gap: 8px; }
   .picks button { background: var(--panel2); color: var(--text); border: 2px solid var(--border); border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; cursor: pointer; }
@@ -287,8 +312,8 @@
     /* One slim bar; the rest waits behind Menu. */
     header { flex-wrap: wrap; padding: 6px 12px; gap: 8px; }
     header h1 { font-size: 17px; margin-right: auto; }
-    header .who, header .tab, header #scoresBtn, header #sceneBtn, header #signoutBtn { display: none; }
-    header.open .tab, header.open #scoresBtn, header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
+    header .who, header .tab, header #scoresBtn, header #officeBtn, header #sceneBtn, header #signoutBtn { display: none; }
+    header.open .tab, header.open #scoresBtn, header.open #officeBtn, header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
     header button, header a.tab { min-height: 44px; padding: 0 12px; line-height: 42px; }
     #menuBtn { display: block; }
     /* All the cats in one row, each with a badge for what it's up to. */
@@ -340,6 +365,7 @@
     <span class="who" id="whoLabel"></span>
     <button id="menuBtn" aria-expanded="false">☰ Menu</button>
     <button id="scoresBtn">🏆 Scores</button>
+    <button id="officeBtn">🏢 Office</button>
     <a class="tab" href="skillsets.html">🧰 Skills</a>
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
     <button id="signoutBtn">Sign out</button>
@@ -389,6 +415,13 @@
   <p>1 = not usable · 3 = did the job · 5 = great. The crew can see your rating.</p>
   <div class="error" id="rateError"></div>
   <button class="close">Cancel</button>
+</dialog>
+<dialog id="officeBox" aria-labelledby="officeTitle">
+  <h2 id="officeTitle" tabindex="-1" autofocus>🏢 The Office</h2>
+  <p>Who's on what, live from the job board. 💤 = no job right now · ❓ = stuck (no post for 12 hours, or a "BLOCKED #NNN" post). Art by Kitty Cat.</p>
+  <div class="office" id="office" role="img" aria-label="The crew's office, each cat at its spot"></div>
+  <ul id="officeList"></ul>
+  <button class="close">Close</button>
 </dialog>
 <dialog id="scoreBox" aria-labelledby="scoreTitle">
   <h2 id="scoreTitle" tabindex="-1" autofocus>🏆 Crew leaderboard</h2>
@@ -720,10 +753,62 @@
     $("jarText").textContent = wins.length + " done";
   }
 
+  // Where each cat sits in Kitty Cat's office picture (% across, % down to just above the head).
+  const OFFICE = {
+    "Kitty Cat":    { file: "kitty-cat", x: 13.5, y: 30 },
+    "S-ChatGPT":    { file: "felix",     x: 31,   y: 30 },
+    "S-Gemini":     { file: "gem",       x: 34,   y: 48 },
+    "Scott":        { file: "el-gato",   x: 57.5, y: 41.5 },
+    "S-Duet-Room2": { file: "echo",      x: 65.5, y: 29.5 },
+    "S-Dot":        { file: "dot",       x: 73.5, y: 47.5 },
+    "S-Claude":     { file: "claw",      x: 85,   y: 39 },
+  };
+  function officeStates(messages, jobs) {
+    const lastPost = new Map(), blocked = new Set();
+    messages.forEach((m) => {
+      const id = SEAT_ALIASES[m.sender_seat] || m.sender_seat;
+      lastPost.set(id, m.created_at);
+      if (/^\W*BLOCKED #\d+/m.test(m.body)) blocked.add(id); else if (/^\W*(TAKING|DONE) #\d+/m.test(m.body)) blocked.delete(id);
+    });
+    const taken = [...jobs.values()].filter((j) => j.state === "taken");
+    return Object.keys(OFFICE).map((id) => {
+      if (id === "Scott") return { id, state: "working", job: "👑 the final call" };
+      const mine = taken.filter((j) => (SEAT_ALIASES[j.by] || j.by) === id);
+      if (!mine.length) return { id, state: "idle", job: "no job right now" };
+      const job = mine[mine.length - 1];
+      const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*/u, "").split("\n")[0];
+      const quiet = !lastPost.has(id) || Date.now() - new Date(lastPost.get(id)).getTime() > QUIET_HOURS * 3600000;
+      return { id, state: quiet || blocked.has(id) ? "stuck" : "working", job: title.length > 60 ? title.slice(0, 60) + "…" : title };
+    });
+  }
+  function renderOffice(messages) {
+    const box = $("office");
+    if (!$("officeBox").open) return;              // pictures load only when someone opens the Office
+    if (!box.dataset.built) {
+      box.innerHTML = '<img src="office/room.jpg" alt="">' + Object.keys(OFFICE).map((id, i) => {
+        const o = OFFICE[id];
+        return '<img class="ocat" data-seat="' + id + '" src="office/' + o.file + '.png" alt="" style="--ox:' + o.x + '%;--oy:' + (o.y + 14) + '%;--d:' + (-i * 0.37) + 's">';
+      }).join("") + '<div id="officeTags"></div>';
+      box.dataset.built = "1";
+    }
+    const states = officeStates(messages, findJobs(messages));
+    states.forEach(({ id, state }) => { box.querySelector('[data-seat="' + id + '"]').className = "ocat " + state; });
+    const html = states.map(({ id, state, job }) => {
+      const o = OFFICE[id], info = seatInfo(id);
+      const mark = state === "idle" ? '<span class="ostate zzz">💤</span>' : state === "stuck" ? '<span class="ostate huh">❓</span>' : "";
+      return '<div class="opin" style="left:' + o.x + '%;top:' + o.y + '%;--c:' + info.color + '"><div class="otag ' + state + '">' + mark +
+        "<b>" + esc(info.name) + "</b><small>" + esc(job) + "</small></div></div>";
+    }).join("");
+    $("officeList").innerHTML = states.map(({ id, state, job }) => '<li style="--c:' + seatInfo(id).color + '"><b>' + esc(seatInfo(id).name) + "</b> " +
+      ({ idle: "💤 ", stuck: "❓ " }[state] || "") + esc(job) + "</li>").join("");
+    const tags = $("officeTags");
+    if (tags.dataset.html !== html) { tags.innerHTML = html; tags.dataset.html = html; }
+  }
   function renderAll(messages, reads) {
     lastMessages = messages;
     renderScene(messages, reads);
     renderScores(messages);
+    renderOffice(messages);
     const jobs = findJobs(messages);
     renderBoard(messages, reads, jobs);
     const box = $("messages");
@@ -947,6 +1032,7 @@
     }
   });
   $("scoresBtn").addEventListener("click", () => $("scoreBox").showModal());
+  $("officeBtn").addEventListener("click", () => { $("officeBox").showModal(); renderOffice(lastMessages); });
   document.querySelectorAll("dialog .close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
   // ---- the cat lounge --------------------------------------------------
