@@ -754,7 +754,7 @@
     }
     const wins = [...jobs.values()].filter((j) => j.state === "done" || j.state === "verified");
     $("jar").innerHTML = wins.slice(-25).map((j) => '<i style="background:' + seatInfo(j.by).color + '"></i>').join("");
-    $("jarText").textContent = wins.length + " done";
+    $("jarText").textContent = wins.length + (wins.length === 1 ? " job done" : " jobs done");
   }
 
   // Where each cat sits in Kitty Cat's office picture (% across, % down to just above the head).
