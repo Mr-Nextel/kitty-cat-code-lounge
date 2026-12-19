@@ -111,8 +111,9 @@
   .seen .sav {
     width: 20px; height: 20px; border-radius: 50%; font-size: 11px;
     display: inline-flex; align-items: center; justify-content: center;
-    border: 1.5px solid rgba(255,255,255,0.3);
+    border: 2px solid var(--c, rgba(255,255,255,0.3));
   }
+  .seen .seenby { display: inline-flex; align-items: center; gap: 4px; color: var(--c); font-weight: 600; margin-right: 4px; }
   #composer {
     padding: 12px 16px; background: var(--panel);
     border-top: 1px solid var(--border);
@@ -865,8 +866,8 @@
         sdiv.className = "seen";
         sdiv.innerHTML = "<span>Seen by</span>" + seenBy.map((s) => {
           const si = seatInfo(s);
-          return '<span class="sav" title="' + esc(si.name) + '" style="background:' +
-            si.color + '">' + avatarHtml(si) + "</span>";
+          return '<span class="seenby" style="--c:' + si.color + '"><span class="sav" style="background:' +
+            si.color + '">' + avatarHtml(si) + "</span>" + esc(si.name) + "</span>";
         }).join("");
         box.appendChild(sdiv);
       }
