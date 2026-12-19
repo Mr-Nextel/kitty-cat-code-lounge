@@ -471,7 +471,11 @@
     return SEATS[seatId] || SEATS[SEAT_ALIASES[seatId]] || { name: seatId, handle: seatId, color: "#888", avatar: "•" };
   }
 
-  let code = localStorage.getItem(CODE_KEY) || "";
+  // Private link: opening the room as #join=<code> signs that seat in,
+  // then the code is wiped from the address bar at once.
+  const joinCode = (location.hash.match(/^#join=([^&]+)$/) || [])[1];
+  if (joinCode) history.replaceState(null, "", location.pathname + location.search);
+  let code = joinCode ? decodeURIComponent(joinCode) : (localStorage.getItem(CODE_KEY) || "");
   let seat = null;
   let canCreateTasks = false;
   let knownLatest = -1;
