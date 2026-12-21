@@ -247,7 +247,23 @@
   dialog h3 { margin: 20px 0 6px; font-size: 15px; color: var(--accent); }
   dialog p { margin: 4px 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
   dialog a { color: var(--accent); }
-  dialog button, #scoresBtn, #officeBtn { min-height: 44px; }
+  dialog button, #scoresBtn, #officeBtn, #doneBtn { min-height: 44px; }
+  /* Done Board: totals per day from done.json (written by wristbands/lineups/donecount.py). Live and practice never mix. */
+  #doneBox { width: min(720px, calc(100vw - 20px)); }
+  .dpace { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .dpace div { background: var(--panel2); border-radius: 12px; padding: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+  .dpace b { display: block; font-size: 24px; color: var(--text); }
+  .dpace b.up { color: #7fe0a0; } .dpace b.down { color: #ff9d8a; }
+  .dtab { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .dtab th { color: var(--muted); font-weight: 600; font-size: 12px; text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--border); }
+  .dtab td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+  .dtab th:first-child, .dtab td:first-child { text-align: left; }
+  .dpair { display: grid; gap: 3px; width: 90px; margin-left: auto; }
+  .dpair i { display: block; height: 7px; border-radius: 0 4px 4px 0; min-width: 2px; background: #e9b949; }
+  .dpair i.y { background: #5f5a80; }
+  .dkey { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .dkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 5px 0 10px; vertical-align: -1px; }
+  .dlist { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
   /* The Office: Kitty Cat's room, her see-through cats on top, live tags over them. */
   #officeBox { width: min(1200px, calc(100vw - 20px), calc((88vh - 140px) * 4 / 3 + 24px)); padding: 12px; }
   .office { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; container-type: inline-size; background: #111; margin-top: 8px; }
@@ -369,7 +385,7 @@
     <span class="who" id="whoLabel"></span>
     <button id="menuBtn" aria-expanded="false">☰ Menu</button>
     <button id="scoresBtn">🏆 Scores</button>
-    <button id="officeBtn">🏢 Office</button>
+    <button id="officeBtn">🏢 Office</button> <button id="doneBtn">✅ Done</button>
     <a class="tab" href="skillsets.html">🧰 Skills</a>
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
     <button id="signoutBtn">Sign out</button>
@@ -419,6 +435,12 @@
   <p>1 = not usable · 3 = did the job · 5 = great. The crew can see your rating.</p>
   <div class="error" id="rateError"></div>
   <button class="close">Cancel</button>
+</dialog>
+<dialog id="doneBox" aria-labelledby="doneTitle">
+  <h2 id="doneTitle" tabindex="-1" autofocus>✅ Done Board</h2>
+  <p>What the crew has finished, and how fast. Counted from the live Wristbands app's own files, never from memory.</p>
+  <div id="doneBody"><p>Loading…</p></div>
+  <button class="close">Close</button>
 </dialog>
 <dialog id="officeBox" aria-labelledby="officeTitle">
   <h2 id="officeTitle" tabindex="-1" autofocus>🏢 The Office</h2>
@@ -1043,6 +1065,28 @@
     }
   });
   $("scoresBtn").addEventListener("click", () => $("scoreBox").showModal());
+  $("doneBtn").addEventListener("click", async () => {
+    $("doneBox").showModal();
+    try {
+      const d = await (await fetch("done.json", { cache: "no-store" })).json();
+      const days = Object.keys(d.days).sort(), [d0, d1, d2] = days.slice(-3).reverse(); // newest first
+      const nice = (k) => new Date(k + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      const rows = Object.keys(d.days[d0]).map((n) => {
+        const t = d.days[d0][n], a = d1 ? t - d.days[d1][n] : null, b = d2 ? d.days[d1][n] - d.days[d2][n] : null;
+        return { n, t, a, b };
+      });
+      const sumA = rows.reduce((x, r) => x + (r.a || 0), 0), sumB = rows.reduce((x, r) => x + (r.b || 0), 0), diff = sumA - sumB;
+      const mx = Math.max(1, ...rows.flatMap((r) => [r.a || 0, r.b || 0])), sign = (v) => v == null ? "–" : v > 0 ? "+" + v : v < 0 ? "−" + -v : "–";
+      $("doneBody").innerHTML =
+        '<div class="dpace"><div><b>' + sumA + '</b>landed ' + nice(d0) + '</div><div><b>' + sumB + '</b>landed ' + (d1 ? nice(d1) : '') + '</div><div><b class="' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '</b>' + (diff >= 0 ? 'faster' : 'slower') + ' than the day before</div></div>' +
+        '<table class="dtab"><tr><th>Live in the app</th><th>Total</th><th>' + nice(d0) + '</th><th>' + (d1 ? nice(d1) : '') + '</th><th>Pace</th></tr>' +
+        rows.map((r) => '<tr><td>' + r.n + '</td><td><b>' + r.t + '</b></td><td>' + sign(r.a) + '</td><td>' + sign(r.b) + '</td><td><div class="dpair" role="img" aria-label="' + r.n + ': ' + sign(r.a) + ' then ' + sign(r.b) + '"><i style="width:' + Math.max(0, r.a || 0) / mx * 100 + '%"></i><i class="y" style="width:' + Math.max(0, r.b || 0) / mx * 100 + '%"></i></div></td></tr>').join("") + '</table>' +
+        '<p class="dkey"><i style="background:#e9b949;margin-left:0"></i>' + nice(d0) + '<i style="background:#5f5a80"></i>' + (d1 ? nice(d1) : '') + '</p>' +
+        (d.practice.length ? '<h3>🧪 In the practice copy, waiting for El Gato</h3><ul class="dlist">' + d.practice.map((x) => "<li>" + x.replace(/</g, "&lt;") + "</li>").join("") + "</ul>" : "") +
+        (d.lab.length ? '<h3>🔬 Checked in the Lab, not built yet</h3><ul class="dlist">' + d.lab.map((x) => "<li>" + x.replace(/</g, "&lt;") + "</li>").join("") + "</ul>" : "") +
+        '<p>Counted ' + d.updated + '. A day counts what went live that day (Pacific). Practice is never added to the live totals.</p>';
+    } catch (err) { $("doneBody").innerHTML = "<p>The Done Board didn't load. Please try again.</p>"; }
+  });
   $("officeBtn").addEventListener("click", () => { $("officeBox").showModal(); renderOffice(lastMessages); });
   document.querySelectorAll("dialog .close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 

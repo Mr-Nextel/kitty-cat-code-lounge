@@ -1,0 +1,33 @@
+{
+ "days": {
+  "2026-12-18": {
+   "Editions in the archive": 145,
+   "Posters on the wall": 57,
+   "Festival maps": 13,
+   "Ticket prices": 9,
+   "Artist photos": 0
+  },
+  "2026-12-19": {
+   "Editions in the archive": 153,
+   "Posters on the wall": 62,
+   "Festival maps": 13,
+   "Ticket prices": 11,
+   "Artist photos": 7
+  },
+  "2026-12-20": {
+   "Editions in the archive": 153,
+   "Posters on the wall": 87,
+   "Festival maps": 19,
+   "Ticket prices": 20,
+   "Artist photos": 28
+  }
+ },
+ "practice": [
+  "Tomorrowland Belgium 2023 (509 acts, map, price)"
+ ],
+ "lab": [
+  "Dance lines checked: 2 of 14",
+  "Burning Man 2010-2013 headcounts and dates: 4 rows, waiting on show pages"
+ ],
+ "updated": "Dec 20, 9:14 PM Pacific"
+}
