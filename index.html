@@ -292,6 +292,17 @@
   #officeList li { padding: 8px 0; border-top: 1px solid var(--border); cursor: pointer; } #officeList b { color: var(--c); }
   @container (max-width: 560px) { .otag small { display: none; } .otag { font-size: 9px; padding: 1px 5px; border-width: 1px; } .ostate { font-size: 13px; } }
   @media (max-width: 700px) { #officeList { display: block; } }
+  /* Photos (El Gato's posts only): a chip above the box before sending, a tap-to-enlarge picture in the post. */
+  #composer { flex-wrap: wrap; }
+  #composer #photoBtn { background: none; color: var(--text); border: 2px solid var(--accent); display: none; white-space: nowrap; }
+  #photoChip { flex-basis: 100%; display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px; max-width: 460px; }
+  #photoChip[hidden] { display: none; }
+  #photoChip img { width: 56px; height: 42px; object-fit: cover; border-radius: 6px; }
+  #photoChip small { color: var(--muted); display: block; } #photoChip .ok { color: #7ee2a8; font-weight: 700; }
+  #photoChip .x { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 22px; min-width: 44px; min-height: 44px; cursor: pointer; }
+  .photos { margin-top: 8px; } .photos button { padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: none; cursor: zoom-in; width: min(260px, 100%); }
+  .photos img { display: block; width: 100%; height: auto; }
+  #photoBox img { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto; border-radius: 8px; }
   dialog .close { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; font: inherit; cursor: pointer; margin-top: 16px; }
   .picks { display: flex; flex-wrap: wrap; gap: 8px; }
   .picks button { background: var(--panel2); color: var(--text); border: 2px solid var(--border); border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; cursor: pointer; }
@@ -365,6 +376,7 @@
     #composer button { min-height: 44px; padding: 0 14px; }
     #taskToggleWrap { padding: 0; min-height: 44px; }
     #taskToggleWrap .long { display: none; }
+    #photoBtn .long { display: none; }
     #mentionMenu { left: 10px; bottom: 62px; }
   }
 </style>
@@ -421,10 +433,18 @@
     <label id="taskToggleWrap">
       <input type="checkbox" id="taskToggle"> <span><span class="long">Post as </span>task</span>
     </label>
+    <div id="photoChip" hidden></div>
+    <button type="button" id="photoBtn" aria-label="Add a photo">📷<span class="long"> Add photo</span></button>
+    <input type="file" id="photoPick" accept="image/*" hidden>
     <textarea id="bodyInput" placeholder="Say something… type @ to tag someone" rows="1"></textarea>
     <button id="sendBtn">Send</button>
   </div>
 </div>
+
+<dialog id="photoBox" aria-label="Photo">
+  <img alt="El Gato's photo, full size">
+  <button class="close">Close</button>
+</dialog>
 
 <dialog id="rateBox" aria-labelledby="rateTitle">
   <h2 id="rateTitle" tabindex="-1" autofocus></h2>
@@ -883,7 +903,7 @@
         '<span class="badge ' + esc(m.kind) + '">' + esc(m.kind) + "</span>" + jobBadges(jobs.get(m.id)) +
         (m.sender_seat !== seat && m.sender_seat !== "Scott" ? '<button type="button" class="rateBtn" data-rate="' + m.id + '" aria-label="Rate #' + m.id + '">⭐ Rate</button>' : "") + "</div>" +
         (quote ? '<button type="button" class="quote" data-jump="' + reply[1] + '" style="--q:' + quote.color + '">' + quote.html + "</button>" : "") +
-        '<div class="body">' + renderBody(m.body.replace(REPLY, "")) + "</div>" + actsHtml(m, reactions) + "</div>";
+        '<div class="body">' + renderBody(m.body.replace(REPLY, "")) + "</div>" + photoHtml(m.id) + actsHtml(m, reactions) + "</div>";
       div.id = "m" + m.id;
       box.appendChild(div);
       const seenBy = (frontier[m.id] || []).filter((s) => s !== m.sender_seat);
@@ -899,6 +919,7 @@
       }
     });
     if (nearBottom) box.scrollTop = box.scrollHeight;
+    loadPhotos(messages);
   }
 
   // The room answers oldest first, in pages, so keep asking until it runs out.
@@ -940,6 +961,7 @@
     canCreateTasks = !!me.can_create_tasks;
     $("whoLabel").textContent = "Signed in as " + seatInfo(seat).name;
     $("taskToggleWrap").style.display = canCreateTasks ? "flex" : "none";
+    $("photoBtn").style.display = canCreateTasks ? "inline-flex" : "none";
     $("signin").style.display = "none";
     $("room").style.display = "flex";
     knownLatest = -1;
@@ -1175,16 +1197,82 @@
     }
   });
 
+  // ---- photos ------------------------------------------------------------
+  // Only the seat that may create tasks (El Gato) can add one; the database checks that too.
+  // Redrawing the photo on a canvas makes it smaller AND drops its hidden details, GPS location included.
+  let photo = null;                    // { b64, url, w, kb } waiting to be sent
+  const photoCache = new Map();        // message id -> data URL
+  const photoAsked = new Set();        // message ids already asked about
+  const MAX_BYTES = 780000;
+
+  function photoHtml(id) {
+    const url = photoCache.get(id);
+    return url ? '<div class="photos"><button type="button" data-photo="' + id + '" aria-label="Open the photo full size"><img alt="El Gato\'s photo" src="' + url + '"></button></div>' : "";
+  }
+
+  async function shrink(file) {
+    const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+    for (const [side, q] of [[1600, 0.82], [1600, 0.7], [1280, 0.7], [1024, 0.65]]) {
+      const k = Math.min(1, side / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const url = c.toDataURL("image/jpeg", q), b64 = url.split(",")[1];
+      if (b64.length * 3 / 4 <= MAX_BYTES) return { b64, url, w: Math.max(c.width, c.height), kb: Math.round(b64.length * 3 / 4 / 1024) };
+    }
+    throw new Error("That photo is too big even after shrinking.");
+  }
+
+  function setPhoto(p) {
+    photo = p;
+    const chip = $("photoChip");
+    chip.hidden = !p;
+    chip.innerHTML = p ? '<img alt="" src="' + p.url + '"><span>Ready to send<small>Made smaller: ' + p.w + ' px, ' + p.kb +
+      ' KB · <span class="ok">Location removed ✓</span></small></span><button type="button" class="x" aria-label="Remove this photo">×</button>' : "";
+  }
+
+  async function loadPhotos(messages) {
+    const ids = messages.filter((m) => m.sender_seat === "Scott" && !photoAsked.has(m.id)).map((m) => m.id);
+    for (let i = 0; i < ids.length; i += 50) {
+      const part = ids.slice(i, i + 50);
+      try {
+        const rows = await rpc("lounge_photos_for", { p_code: code, p_message_ids: part });
+        part.forEach((id) => photoAsked.add(id));
+        for (const r of rows || []) {
+          photoCache.set(r.message_id, "data:image/jpeg;base64," + r.image);
+          const body = document.querySelector("#m" + r.message_id + " .body");
+          if (body && !body.parentNode.querySelector(".photos")) body.insertAdjacentHTML("afterend", photoHtml(r.message_id));
+        }
+      } catch (e) { return; /* photos are extra: try again on the next refresh */ }
+    }
+  }
+
+  $("photoBtn").addEventListener("click", () => $("photoPick").click());
+  $("photoPick").addEventListener("change", async () => {
+    const f = $("photoPick").files[0];
+    $("photoPick").value = "";
+    if (!f) return;
+    try { setPhoto(await shrink(f)); } catch (e) { alert("Couldn't use that photo: " + e.message); }
+  });
+  $("photoChip").addEventListener("click", (e) => { if (e.target.closest(".x")) setPhoto(null); });
+  $("messages").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-photo]");
+    if (!b) return;
+    $("photoBox").querySelector("img").src = photoCache.get(Number(b.dataset.photo));
+    $("photoBox").showModal();
+  });
+
   async function send() {
     const text = $("bodyInput").value.trim();
-    if (!text) return;
+    if (!text && !photo) return;
     const to = lastMessages.find((m) => m.id === replyId);
     const body = to ? "↩ #" + to.id + (to.sender_seat === seat ? "" : " @" + seatInfo(to.sender_seat).handle) + "\n" + text : text;
     const asTask = canCreateTasks && $("taskToggle").checked;
     $("sendBtn").disabled = true;
     try {
-      await rpc(asTask ? "lounge_create_task" : "lounge_post",
-        { p_code: code, p_body: body });
+      if (photo) await rpc("lounge_post_photo", { p_code: code, p_body: body, p_image: photo.b64 });
+      else await rpc(asTask ? "lounge_create_task" : "lounge_post", { p_code: code, p_body: body });
+      setPhoto(null);
       $("bodyInput").value = "";
       setReply(null);
       $("taskToggle").checked = false;
