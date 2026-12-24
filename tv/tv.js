@@ -35,7 +35,9 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}
 const md=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const span=(a,b)=>md(a)+(a===b?'':' to '+md(b))+', '+b.slice(0,4);
 function nowOrNext(c){const t=today();const on=c.shows.find(([,a,b])=>t>=a&&t<=b);if(on)return{on:true,s:on};const nx=c.shows.find(([,a])=>a>t);return{on:false,s:nx||null}}
+const BIGTV='https://mr-nextel.github.io/kitty-cat-code-lounge/tv/'; // #v=<YouTube id> puts that video on its screen
 const IN=!!window.tvInside; // the TV page outside Claude: YouTube's own player sits in the glass there
+const SENT=IN&&/^#v=/.test(location.hash); // opened from the app: show the way back
 let g=0,i=0; // which group, and which stop in it
 // Old tapes: every film on a show page (clips in lineups.json, handed over by index.html), in next-bills.js and in tv-list.js, oldest first.
 let shown=[],vids=[];
@@ -45,10 +47,10 @@ const groups=()=>[['Before the festivals','Old rave videos. Most open on YouTube
  ['Festival tapes','Promo films from the festivals’ old websites. Pick one and it plays in the TV.',tapes()],
  ['Festival videos','Aftermovies, trailers, wristband unboxings, maps and campsites, one festival at a time. They open on YouTube.',vids],
  ['New trailers','The newest official video we found for each show coming up. They open on YouTube.',window.tvMore.fresh],
- ['Live streams','Each company’s own official stream.',C]].filter(x=>x[2].length).map(([n,a,l])=>[n,IN?a.replace(/(Most|They) open on YouTube/,'They play right here, from YouTube'):a,l]);
+ ['Live streams','Each company’s own official stream.',C]].filter(x=>x[2].length).map(([n,a,l])=>[n,IN?a.replace(/(Most|They) open on YouTube/,'They play right here, from YouTube'):a.replace('open on YouTube','play on the big TV, from YouTube'),l]);
 const label=c=>c.n?c.n+(c.t?': '+c.t:''):c.name;
 const film=c=>`<video controls playsinline preload="metadata" src="${e(c.src)}" aria-label="${e(label(c))}"></video><button class="watch play" data-play>▶ Play</button>`;
-const card=c=>inn(c)?`<div class="scr"><div><b>${e(c.n)}</b><span>${e(c.note||line(c))}</span><button class="watch" data-play>▶ Play</button></div></div>`:`<div class="scr"><div><b>${e(c.n)}</b><span>${e(c.note||line(c))}</span><a class="watch" href="https://www.youtube.com/watch?v=${e(c.y)}" target="_blank" rel="noopener">▶ Play on YouTube</a></div></div>`;
+const card=c=>inn(c)?`<div class="scr"><div><b>${e(c.n)}</b><span>${e(c.note||line(c))}</span><button class="watch" data-play>▶ Play</button></div></div>`:`<div class="scr"><div><b>${e(c.n)}</b><span>${e(c.note||line(c))}</span><a class="watch" href="${IN?'https://www.youtube.com/watch?v=':BIGTV+'#v='}${e(c.y)}" target="_blank" rel="noopener">▶ Play on ${IN?'YouTube':'the big TV'}</a></div></div>`;
 function screen(c){const{on,s}=nowOrNext(c);
  return `<div class="scr ${on?'on':''}">${on?'<span class="live"><i></i>LIVE</span>':''}<div><b>${e(c.name)}</b><span>${on?'is live now: '+e(s[0]):s?'Next: '+e(s[0])+', '+e(span(s[1],s[2])):'No show on the calendar yet'}</span>
   <a class="watch" href="${e(c.watch)}" target="_blank" rel="noopener">${on?'Watch live':'Open the channel'} on ${e(c.where)}</a></div></div>`}
@@ -103,10 +105,10 @@ function find(){const box=document.querySelector('#tvFind'),out=document.querySe
 function pick(v){const box=document.querySelector('#tvFind');box.value='';every=false;find();go(...v.split(',').map(Number),'[data-rem="play"]');document.querySelector('#page .tv .stage').scrollIntoView({block:'center'})}
 // The remote: back, play, next, sound and a surprise. It works the same channels as the knob.
 let hush=false;
-const REMOTE=`<div class="rem" role="group" aria-label="Remote"><button data-rem="luck" class="luck"><i aria-hidden="true">🎲</i>Surprise me</button><button data-rem="prev"><i aria-hidden="true">◀</i>Back</button><button data-rem="play" class="big"><i aria-hidden="true">▶</i><span>Play</span></button><button data-rem="next"><i aria-hidden="true">▶▶</i>Next</button><button data-rem="mute" aria-pressed="false"><i aria-hidden="true">🔊</i><span>Sound on</span></button><button data-big class="bigs" aria-pressed="false">${BIG}</button>${IN?'':'<a class="bigs" href="https://mr-nextel.github.io/kitty-cat-code-lounge/tv/" target="_blank" rel="noopener">📺 Open the big TV: YouTube plays inside it</a>'}<b class="logo" aria-hidden="true">Wristbands</b></div>`;
+const REMOTE=`<div class="rem" role="group" aria-label="Remote"><button data-rem="luck" class="luck"><i aria-hidden="true">🎲</i>Surprise me</button><button data-rem="prev"><i aria-hidden="true">◀</i>Back</button><button data-rem="play" class="big"><i aria-hidden="true">▶</i><span>Play</span></button><button data-rem="next"><i aria-hidden="true">▶▶</i>Next</button><button data-rem="mute" aria-pressed="false"><i aria-hidden="true">🔊</i><span>Sound on</span></button><button data-big class="bigs" aria-pressed="false">${BIG}</button><b class="logo" aria-hidden="true">Wristbands</b></div>`;
 // What the play and sound buttons say: sound only works on films that play right here.
 function remote(){const p=document.querySelector('#page .tv'),v=p?.querySelector('video'),q=k=>p.querySelector(`[data-rem="${k}"]`);if(!p)return;const on=v?!v.paused:playing(),here=v||inn(cur());
- q('play').innerHTML=`<i aria-hidden="true">${on?'❚❚':'▶'}</i><span>${on?'Pause':here?'Play':'Open'}</span>`;
+ q('play').innerHTML=`<i aria-hidden="true">${on?'❚❚':'▶'}</i><span>${on?'Pause':here||cur().y?'Play':'Open'}</span>`;
  q('mute').disabled=!here;q('mute').setAttribute('aria-pressed',hush);q('mute').innerHTML=`<i aria-hidden="true">${hush?'🔇':'🔊'}</i><span>${hush?'Sound off':'Sound on'}</span>`}
 function press(k){const G=groups(),L=G[g][2],v=document.querySelector('#page .tv video'),at=`[data-rem="${k}"]`;
  if(k==='prev'||k==='next')go(g,(i+(k==='next'?1:L.length-1))%L.length,at);
@@ -116,7 +118,7 @@ function press(k){const G=groups(),L=G[g][2],v=document.querySelector('#page .tv
  else if(!v)document.querySelector('#page .tv .glass a.watch')?.click();
  else if(v.paused)v.play().catch(()=>{});else v.pause();
  remote()}
-window.tvPage={html:`<div class="tv"><div class="hero"><div class="in">${IN?"":"<button data-home>Back to the archive</button>"}<h1>Just Watch</h1><p>${IN?"Old raves and festival videos, straight from YouTube.":"Old tapes play right here. The rest open on YouTube or on their own official page."}</p><div class="find"><label for="tvFind">Find a video</label><input id="tvFind" type="search" placeholder="Try ultra 2024" autocomplete="off" enterkeyhint="search"><div data-hits aria-live="polite"></div></div></div></div>
+window.tvPage={html:`<div class="tv"><div class="hero"><div class="in">${IN?SENT?"<button data-shut>✕ Back to Wristbands</button>":"":"<button data-home>Back to the archive</button>"}<h1>Just Watch</h1><p>${IN?"Old raves and festival videos, straight from YouTube.":"Old tapes play right here. Videos play on the big TV, live streams on their own official page."}</p><div class="find"><label for="tvFind">Find a video</label><input id="tvFind" type="search" placeholder="Try ultra 2024" autocomplete="off" enterkeyhint="search"><div data-hits aria-live="polite"></div></div></div></div>
  <section class="set"><div class="in"><div class="stage"><div class="spk" aria-hidden="true"><i></i><i></i><i></i></div>
  <div class="box"><div class="cab"><div class="glass" data-screen></div><div class="chbar" data-bar role="group" aria-label="Channels"></div></div><div class="legs"><i></i><i></i></div></div>
  <div class="spk" aria-hidden="true"><i></i><i></i><i></i></div></div>
@@ -124,6 +126,8 @@ window.tvPage={html:`<div class="tv"><div class="hero"><div class="in">${IN?"":"
  <div class="sets" data-sets role="group" aria-label="What to watch"></div><div data-banner></div>
  <div class="guide" data-guide></div></div></section></div>`,
  start(list,videos=[]){shown=list;vids=videos;if(IN)i=Math.max(0,groups()[0][2].findIndex(inn));draw();remote();document.querySelector('#page .tv [data-banner]').innerHTML=banner();const p=document.querySelector('#page .tv');
+ p.querySelector('[data-shut]')?.addEventListener('click',ev=>{const b=ev.currentTarget;window.close();setTimeout(()=>{b.textContent='Close this tab to go back'},400)}); // the app is still open behind this tab
+ const y=IN&&location.hash.match(/^#v=([\w-]{11})$/)?.[1];if(y)groups().some(([,,l],a)=>{const b=l.findIndex(c=>c.y===y);if(b<0)return false;go(a,b,'[data-rem="play"]');p.querySelector('.stage').scrollIntoView({block:'center'});return true}); // sent here from the app with a video
  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-hit],[data-all],[data-big],[data-group],[data-knob],[data-go],[data-play],[data-rem],[data-up]');if(!b)return;const d=b.dataset;if(d.rem)press(d.rem);else if(d.hit)pick(d.hit);else if('all'in d){every=true;find();p.querySelectorAll('[data-hit]')[8]?.focus()}else if('big'in d)big();else if(d.up){go(groups().findIndex(x=>x[2]===C),+d.up,`[data-up="${d.up}"]`);p.querySelector('.stage').scrollIntoView({block:'center'})}else if('play'in d){if(inn(cur())){tube(cur());return}const v=p.querySelector('video');v.focus({preventScroll:true});v.play().catch(()=>{})}else if(d.group){go(+d.group,0,`[data-group="${d.group}"]`);p.querySelector('.stage').scrollIntoView({block:'nearest'})}else if('knob'in d)go(g,(i+1)%groups()[g][2].length,'[data-knob]');else{go(g,+d.go,`[data-go="${d.go}"]`);p.querySelector('.stage').scrollIntoView({block:'center'})}});
  // The big Play button shows whenever the film is stopped.
  for(const[k,on]of[['play',true],['pause',false]])p.addEventListener(k,ev=>{if(ev.target.isConnected)p.querySelector('.glass').classList.toggle('on',on);remote()},true);
