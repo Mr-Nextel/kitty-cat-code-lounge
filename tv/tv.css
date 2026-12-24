@@ -30,7 +30,7 @@
 #page .tv .tps button[aria-pressed=true]{border-color:#ffd21f}
 #page .tv .tps b,#page .tv .tps span{display:block}#page .tv .tps span{font-weight:400;font-size:15px;color:#cfc6e6;margin-top:2px}
 #page .tv .knob{flex:none;width:76px;height:76px;padding:0;border-radius:50%;border:4px solid #1a1410;background:repeating-conic-gradient(#d9c496 0 6deg,#b79c66 6deg 12deg);box-shadow:0 4px 8px #0008;cursor:pointer}
-#page .tv .knob i{display:block;width:52px;height:52px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#c9a95f 60%,#8d7239);position:relative;transition:transform .25s}
+#page .tv .knob i{display:block;width:52px;height:52px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#c9a95f 60%,#8d7239);position:relative;transition:transform .35s cubic-bezier(.3,1.5,.6,1)}
 #page .tv .knob i::after{content:"";position:absolute;left:50%;top:4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#1a1410}
 #page .tv .pick{flex:0 1 280px;min-width:0;color:#fff3d0;font-weight:600;font-size:15px}#page .tv .pick span{display:block;margin-bottom:4px}
 #page .tv .pick select{width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 4px 0 8px;border:3px solid #1a1410;border-radius:8px;background:#f3e6c8;color:#2b2116}
