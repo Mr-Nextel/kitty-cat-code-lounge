@@ -1,0 +1,77 @@
+/* Just Watch: the page at #live-tv. A retro TV with speakers. Every rule under #page .tv */
+#page .tv .set{background:#140f24;color:#fff;padding-block:16px 34px;border:0}
+#page .tv .stage{display:grid;grid-template-columns:minmax(40px,120px) minmax(0,760px) minmax(40px,120px);gap:14px;justify-content:center;align-items:end}
+#page .tv .spk{background:linear-gradient(#2a2633,#17141f);border:3px solid #3c3648;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:10px;align-items:center}
+#page .tv .spk i{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#555 0 10%,#222 11% 30%,#333 31% 33%,#1a1a1a 34% 62%,#444 63% 66%,#101010 67%)}
+#page .tv .spk i:first-child{width:60%}
+#page .tv .cab{background:linear-gradient(135deg,#7a4f32,#5c3a24);border-radius:26px;padding:20px 20px 6px;box-shadow:0 16px 40px #000a}
+#page .tv .glass{position:relative;aspect-ratio:16/9;border-radius:38px/30px;border:10px solid #1a1410;background:radial-gradient(ellipse at 50% 40%,#3b2a6b,#120e22 70%);box-shadow:inset 0 0 50px #ffb86b33,0 0 30px #ffb86b22;overflow:hidden}
+#page .tv .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 30% 20%,#ffffff1c,transparent 45%);pointer-events:none}
+#page .tv .scr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+#page .tv .scr b{display:block;font:400 clamp(22px,4vw,38px)/1.1 "Dela Gothic One",Impact,sans-serif}
+#page .tv .scr span{display:block;margin:8px 0 14px;font-size:clamp(14px,2vw,18px);color:#e9e2ff}
+#page .tv .watch{display:inline-block;padding:12px 20px;border-radius:12px;background:var(--sun);color:var(--dark);font-weight:700;text-decoration:none;min-height:44px}
+#page .tv .watch:hover,#page .tv .watch:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#page .tv .live{position:absolute;top:12px;left:14px;display:flex;align-items:center;gap:6px;background:#000a;font-weight:700;font-size:12px;letter-spacing:1px;padding:4px 9px;border-radius:6px}
+#page .tv .live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 10px #ff4d5e}
+#page .tv .chbar{display:flex;gap:18px;padding:14px 10px;align-items:center;justify-content:center}
+#page .tv .legs{display:flex;justify-content:space-between;padding:0 60px}#page .tv .legs i{width:14px;height:26px;background:#5c3a24;border-radius:0 0 4px 4px}
+#page .tv .guide{max-width:760px;margin:22px auto 0;background:#1e1a33;border:1px solid #38316b;border-radius:12px;padding:16px 18px}
+#page .tv .guide h2{margin:0 0 4px;color:#fff}#page .tv .guide p{margin:4px 0;color:#d6cff5}
+#page .tv .guide ul{list-style:none;margin:10px 0;padding:0}#page .tv .guide li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid #38316b}
+#page .tv .guide li b{color:var(--sun)}#page .tv .guide em{font-style:normal;color:#ff4d5e;font-weight:700}
+#page .tv .guide a{color:var(--sun)}
+@media(max-width:700px){#page .tv .stage{grid-template-columns:30px minmax(0,1fr) 30px;gap:6px}#page .tv .spk{padding:3px;gap:4px}#page .tv .spk i:first-child{display:none}
+ #page .tv .cab{padding:12px 12px 4px;border-radius:18px}#page .tv .glass{aspect-ratio:4/3}
+ #page .tv .guide li{grid-template-columns:minmax(0,1fr)}}
+#page .tv .glass video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border-radius:inherit}
+#page .tv .tps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
+#page .tv .tps button{display:block;text-align:left;padding:14px 16px;background:#241c3d;color:#fff;border:2px solid #4b3f73;border-radius:10px}
+#page .tv .tps button[aria-pressed=true]{border-color:#ffd21f}
+#page .tv .tps b,#page .tv .tps span{display:block}#page .tv .tps span{font-weight:400;font-size:15px;color:#cfc6e6;margin-top:2px}
+#page .tv .knob{flex:none;width:76px;height:76px;padding:0;border-radius:50%;border:4px solid #1a1410;background:repeating-conic-gradient(#d9c496 0 6deg,#b79c66 6deg 12deg);box-shadow:0 4px 8px #0008;cursor:pointer}
+#page .tv .knob i{display:block;width:52px;height:52px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#c9a95f 60%,#8d7239);position:relative;transition:transform .25s}
+#page .tv .knob i::after{content:"";position:absolute;left:50%;top:4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#1a1410}
+#page .tv .pick{flex:0 1 280px;min-width:0;color:#fff3d0;font-weight:600;font-size:15px}#page .tv .pick span{display:block;margin-bottom:4px}
+#page .tv .pick select{width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 4px 0 8px;border:3px solid #1a1410;border-radius:8px;background:#f3e6c8;color:#2b2116}
+@media(prefers-reduced-motion:reduce){#page .tv .knob i{transition:none}}
+@media(max-width:600px){#page .tv .chbar{gap:12px;padding:12px 2px}#page .tv .knob{width:68px;height:68px}#page .tv .knob i{width:46px;height:46px}}
+#page .tv .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:760px;margin:22px auto 18px}
+#page .tv .sets button{min-height:66px;padding:8px;border:2px solid #6a5c99;border-radius:12px;background:#241c3d;color:#fff;line-height:1.2}#page .tv .sets b,#page .tv .sets span{display:block}#page .tv .sets span{font-weight:400;font-size:15px}
+#page .tv .sets button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--dark)}
+#page .tv .guide h3{margin:18px 0 0;font-size:22px;color:#fff}
+@media(max-width:600px){#page .tv .sets{grid-template-columns:1fr 1fr}#page .tv .sets button:last-child{grid-column:1/-1}}
+#page .tv .play{position:absolute;inset:0;margin:auto;width:max-content;height:56px;border:0;font-size:20px;z-index:1}#page .tv .glass.on .play{display:none}
+
+/* The remote: a bar under the TV */
+#page .tv .rem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:620px;margin:18px auto 0;padding:14px 14px 10px;border-radius:26px;background:linear-gradient(#34303f,#1b1823);border:2px solid #57506a;box-shadow:0 10px 24px #000a}
+#page .tv .rem button{margin:0;display:grid;place-items:center;align-content:center;gap:2px;min-height:64px;padding:6px 2px;border:0;border-radius:14px;background:#4a4458;color:#fff;font-weight:600;font-size:15px;line-height:1.15}
+#page .tv .rem i{font-style:normal;font-size:18px;line-height:1.2}
+#page .tv .rem .luck{background:var(--pink)}#page .tv .rem .big{background:var(--sun);color:var(--dark)}
+#page .tv .rem button:hover,#page .tv .rem button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#page .tv .rem button:disabled{opacity:.45;outline:0}
+#page .tv .rem .logo{grid-column:1/-1;text-align:center;color:var(--sun);font:400 15px/1.2 "Dela Gothic One",Impact,sans-serif}
+@media(max-width:700px){#page .tv .stage{grid-template-columns:minmax(0,1fr)}#page .tv .spk{display:none}#page .tv .rem{margin-top:6px;gap:6px;padding:10px;border-radius:20px}#page .tv .rem button{font-size:13px}}
+#page .tv .fests{display:block;max-width:340px;margin:14px 0 0}
+/* Live streams to come: one thin row under the remote that slides sideways */
+#page .tv [data-banner]{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}#page .tv [data-banner] h2{flex:none;color:#fff;margin:0;font:700 15px/1.2 Outfit,sans-serif}
+#page .tv .up{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;scrollbar-width:thin;scrollbar-color:#6a5c99 transparent}
+#page .tv .up button{flex:none;margin:0;min-height:44px;padding:6px 12px;border:2px solid #6a5c99;border-radius:12px;background:#241c3d;color:#fff;font-size:15px;white-space:nowrap}
+#page .tv .up b{font-weight:600}#page .tv .up em{font-style:normal;font-weight:700;color:var(--sun)}#page .tv .up .now{border-color:#ff4d5e}#page .tv .up .now em{color:#ff8a96}
+#page .tv .up button:hover,#page .tv .up button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+@media(max-width:600px){#page .tv [data-banner]{display:block}#page .tv [data-banner] h2{margin-bottom:6px;text-align:center}}
+/* A slim header, so the TV is the first thing you see */
+#page .tv .hero .in{padding-block:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 20px}#page .tv .hero h1{margin:0;font-size:clamp(26px,4vw,34px)}#page .tv .hero p{margin:0;font-size:16px}
+#page .tv .stage{grid-template-columns:minmax(40px,120px) minmax(0,min(760px,82vh)) minmax(40px,120px)}
+@media(max-width:700px){#page .tv .stage{grid-template-columns:minmax(0,1fr)}}
+/* YouTube's player in the glass: square-ish corners and nothing on top of it, so its own buttons stay free */
+#page .tv .glass.yt{border-radius:14px}#page .tv .glass.yt::after{display:none}#page .tv .glass iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Full screen: only the picture and a slim remote */
+#page .tv.full{position:fixed;inset:0;z-index:999;background:#000}#page .tv.full :is(.hero,.spk,.sets,[data-banner],.guide,.chbar,.legs,.logo,a.bigs){display:none!important}
+#page .tv.full .set{height:100%;padding:0;background:#000}#page .tv.full .in{height:100%;max-width:none;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#page .tv.full .stage{display:block;min-height:0}#page .tv.full :is(.box,.cab){height:100%;padding:0;border-radius:0;background:none;box-shadow:none}
+#page .tv.full .glass{height:100%;aspect-ratio:auto;border:0;border-radius:0}#page .tv.full .glass::after{display:none}
+#page .tv.full .rem{width:100%;max-width:none;margin:0;padding:8px max(12px,env(safe-area-inset-left));border:0;border-radius:0;grid-template-columns:repeat(6,minmax(0,150px));justify-content:center;gap:8px}
+#page .tv.full .rem button{grid-column:auto;min-height:48px}
+@media(max-width:600px) and (orientation:portrait){#page .tv.full .rem{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+#page .tv .rem .bigs{grid-column:1/-1;min-height:48px;background:#2f6f8f;color:#fff}#page .tv .rem a.bigs{display:grid;place-items:center;padding:6px 10px;border-radius:14px;font-weight:600;font-size:15px;text-align:center;text-decoration:none}#page .tv .rem a.bigs:hover,#page .tv .rem a.bigs:focus-visible{outline:3px solid #fff;outline-offset:1px}
