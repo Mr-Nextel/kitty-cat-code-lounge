@@ -67,7 +67,7 @@
 /* YouTube's player in the glass: square-ish corners and nothing on top of it, so its own buttons stay free */
 #page .tv .glass.yt{border-radius:14px}#page .tv .glass.yt::after{display:none}#page .tv .glass iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* Full screen: only the picture and a slim remote */
-#page .tv.full{position:fixed;inset:0;z-index:999;background:#000}#page .tv.full :is(.hero,.spk,.sets,[data-banner],.guide,.chbar,.legs,.logo,a.bigs){display:none!important}
+#page .tv.full{position:fixed;inset:0;z-index:999;background:#000}#page .tv.full :is(.hero,.spk,.find,.sets,[data-banner],.guide,.chbar,.legs,.logo,a.bigs){display:none!important}
 #page .tv.full .set{height:100%;padding:0;background:#000}#page .tv.full .in{height:100%;max-width:none;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #page .tv.full .stage{display:block;min-height:0}#page .tv.full :is(.box,.cab){height:100%;padding:0;border-radius:0;background:none;box-shadow:none}
 #page .tv.full .glass{height:100%;aspect-ratio:auto;border:0;border-radius:0}#page .tv.full .glass::after{display:none}
@@ -75,3 +75,8 @@
 #page .tv.full .rem button{grid-column:auto;min-height:48px}
 @media(max-width:600px) and (orientation:portrait){#page .tv.full .rem{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 #page .tv .rem .bigs{grid-column:1/-1;min-height:48px;background:#2f6f8f;color:#fff}#page .tv .rem a.bigs{display:grid;place-items:center;padding:6px 10px;border-radius:14px;font-weight:600;font-size:15px;text-align:center;text-decoration:none}#page .tv .rem a.bigs:hover,#page .tv .rem a.bigs:focus-visible{outline:3px solid #fff;outline-offset:1px}
+/* Find a video */
+#page .tv .find{max-width:620px;margin:20px auto 0}#page .tv .find label{display:block;margin:0 0 6px;font-weight:700;color:#fff}
+#page .tv .find input{width:100%;min-height:52px;padding:10px 16px;border:3px solid var(--sun);border-radius:14px;background:#fff;color:#1b1410;font:inherit;font-size:18px}#page .tv .find input::placeholder{color:#65584f;opacity:1}
+#page .tv .find p{margin:10px 0 6px;color:#d6cff5;text-align:left}#page .tv .find button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;width:100%;margin:0 0 6px;min-height:48px;align-items:center;text-align:left;padding:8px 14px;border:2px solid #6a5c99;border-radius:12px;background:#241c3d;color:#fff}
+#page .tv .find button span{font-weight:400;font-size:14px;color:#d6cff5}#page .tv .find button:hover,#page .tv .find button:focus-visible{outline:3px solid #fff;outline-offset:1px}
