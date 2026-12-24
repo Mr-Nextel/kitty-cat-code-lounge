@@ -76,10 +76,14 @@
 @media(max-width:600px) and (orientation:portrait){#page .tv.full .rem{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 #page .tv .rem .bigs{grid-column:1/-1;min-height:48px;background:#2f6f8f;color:#fff}#page .tv .rem a.bigs{display:grid;place-items:center;padding:6px 10px;border-radius:14px;font-weight:600;font-size:15px;text-align:center;text-decoration:none}#page .tv .rem a.bigs:hover,#page .tv .rem a.bigs:focus-visible{outline:3px solid #fff;outline-offset:1px}
 /* Find a video */
-#page .tv .find{max-width:620px;margin:20px auto 0}#page .tv .find label{display:block;margin:0 0 6px;font-weight:700;color:#fff}
-#page .tv .find input{width:100%;min-height:52px;padding:10px 16px;border:3px solid var(--sun);border-radius:14px;background:#fff;color:#1b1410;font:inherit;font-size:18px}#page .tv .find input::placeholder{color:#65584f;opacity:1}
-#page .tv .find p{margin:10px 0 6px;color:#d6cff5;text-align:left}#page .tv .find button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;width:100%;margin:0 0 6px;min-height:48px;align-items:center;text-align:left;padding:8px 14px;border:2px solid #6a5c99;border-radius:12px;background:#241c3d;color:#fff}
+#page .tv .find{position:relative;z-index:5;flex:0 1 380px;display:flex;align-items:center;gap:10px}#page .tv .find label{flex:none;margin:0;line-height:1;font-weight:700;color:var(--dark)}
+#page .tv .find input{flex:1;width:100%;min-height:46px;padding:6px 14px;border:3px solid var(--dark);border-radius:14px;background:#fff;color:#1b1410;font:inherit;font-size:18px}#page .tv .find input::placeholder{color:#65584f;opacity:1}
+#page .tv .find [data-hits]:not(:empty){position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:min(60vh,520px);overflow-y:auto;padding:10px;border:2px solid #6a5c99;border-radius:14px;background:#140f24;box-shadow:0 12px 30px #000c}
+#page .tv .find p:has([data-all]){display:flex;align-items:center;justify-content:space-between;gap:10px}#page .tv .find [data-all]{width:auto;flex:none;margin:0;justify-content:center;background:var(--sun);color:var(--dark);border-color:var(--sun);font-weight:700}
+#page .tv .find p{margin:0 0 8px;color:#d6cff5;text-align:left}#page .tv .find button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;width:100%;margin:0 0 6px;min-height:48px;align-items:center;text-align:left;padding:8px 14px;border:2px solid #6a5c99;border-radius:12px;background:#241c3d;color:#fff}
 #page .tv .find button span{font-weight:400;font-size:14px;color:#d6cff5}#page .tv .find button:hover,#page .tv .find button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 /* A wider TV: as wide as it can be with the first row of the remote still in view. The glass is exactly 16:9 inside its frame. */
 @media(min-width:1100px){#page .tv:not(.full) .set>.in{max-width:1500px}}
 @media(min-width:701px){#page .tv:not(.full) .glass{box-sizing:content-box;width:calc(100% - 20px)}}
+#page .tv .hero .in{gap:8px 20px}#page .tv .hero .in>p{order:1;flex:1 1 100%}
+@media(max-width:600px){#page .tv .hero .in>p{display:none}#page .tv .find{flex:1 1 100%}}
