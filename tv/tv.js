@@ -43,7 +43,7 @@ const year=c=>+c.n.match(/\d{4}$/)?.[0]||9999;
 const tapes=()=>[...shown,...Object.entries(window.nextBills||{}).filter(([,b])=>b.clip).map(([n,b])=>({...b.clip,n,h:'#your-music'})),...window.tvMore.tapes].sort((a,b)=>year(a)-year(b));
 const groups=()=>[['Before the festivals','Old rave videos. Most open on YouTube, where people shared their own tapes. We go by what they wrote about them.',window.tvMore.raves],
  ['Festival tapes','Promo films from the festivals’ old websites. Pick one and it plays in the TV.',tapes()],
- ['Festival videos','Aftermovies and trailers, one festival at a time. They open on YouTube.',vids],
+ ['Festival videos','Aftermovies, trailers, wristband unboxings, maps and campsites, one festival at a time. They open on YouTube.',vids],
  ['New trailers','The newest official video we found for each show coming up. They open on YouTube.',window.tvMore.fresh],
  ['Live streams','Each company’s own official stream.',C]].filter(x=>x[2].length).map(([n,a,l])=>[n,IN?a.replace(/(Most|They) open on YouTube/,'They play right here, from YouTube'):a,l]);
 const label=c=>c.n?c.n+(c.t?': '+c.t:''):c.name;
