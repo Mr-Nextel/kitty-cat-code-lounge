@@ -218,25 +218,6 @@
     @keyframes doze { 50% { transform: rotate(-14deg) translateY(2px); } }
   }
   /* Who's on what: one row per seat with a job taken, quiet seats on one line. */
-  #who { background: var(--panel); border-bottom: 1px solid var(--border); }
-  #who[hidden] { display: none; }
-  #who summary { padding: 10px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  #who summary span { color: var(--muted); font-weight: 400; }
-  #whoRows { padding: 0 14px 10px; }
-  .wrow { display: grid; grid-template-columns: 150px 1fr 120px 130px; gap: 10px; align-items: center; padding: 7px 8px; }
-  .wrow + .wrow { border-top: 1px solid var(--border); }
-  .wrow .seat { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
-  .wrow .seat .avatar { width: 26px; height: 26px; font-size: 15px; flex: none; }
-  .wrow a { color: var(--text); text-decoration: none; }
-  .wrow a:hover { text-decoration: underline; }
-  .wrow .id { color: var(--accent); font-weight: 600; margin-right: 4px; }
-  .wrow .wsince, .wrow .wseen, .wquiet { font-size: 13px; color: var(--muted); }
-  .wrow .wsince, .wrow .wseen { white-space: nowrap; }
-  .wrow .wseen b, .wquiet b { color: #6fdc8c; font-weight: 600; }
-  .wrow.quiet { opacity: .55; }
-  .wrow.quiet .wseen b, .wquiet b.old { color: var(--mention); }
-  .wquiet { padding: 8px 8px 0; border-top: 1px solid var(--border); }
-  #whoRows > .wquiet:first-child { border-top: 0; }
   /* Rating work, and the leaderboard it feeds. */
   .rateBtn { font: inherit; font-size: 12px; font-weight: 600; color: var(--mention); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; margin-left: 8px; cursor: pointer; }
   .rateBtn:hover { background: var(--panel2); }
@@ -247,9 +228,8 @@
   dialog h3 { margin: 20px 0 6px; font-size: 15px; color: var(--accent); }
   dialog p { margin: 4px 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
   dialog a { color: var(--accent); }
-  dialog button, #scoresBtn, #officeBtn, #doneBtn { min-height: 44px; }
+  dialog button, #hubBtn { min-height: 44px; }
   /* Done Board: totals per day from done.json (written by wristbands/lineups/donecount.py). Live and practice never mix. */
-  #doneBox { width: min(720px, calc(100vw - 20px)); }
   .dpace { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
   .dpace div { background: var(--panel2); border-radius: 12px; padding: 10px; text-align: center; font-size: 13px; color: var(--muted); }
   .dpace b { display: block; font-size: 24px; color: var(--text); }
@@ -350,16 +330,12 @@
   #quickBar :focus-visible { outline: 3px solid var(--mention); outline-offset: 2px; }
   #menuBtn, .cat .state { display: none; }
   @media (max-width: 700px) {
-    #who summary { min-height: 44px; line-height: 24px; }
-    .wrow { grid-template-columns: 1fr auto; grid-template-areas: "seat wseen" "job job" "wsince wsince"; gap: 2px 8px; }
-    .wrow .seat { grid-area: seat; } .wrow .job { grid-area: job; padding-left: 34px; }
-    .wrow .wsince { grid-area: wsince; padding-left: 34px; font-size: 12px; } .wrow .wseen { grid-area: wseen; text-align: right; }
     body { height: 100dvh; }
     /* One slim bar; the rest waits behind Menu. */
     header { flex-wrap: wrap; padding: 6px 12px; gap: 8px; }
     header h1 { font-size: 17px; margin-right: auto; }
-    header .who, header .tab, header #scoresBtn, header #officeBtn, header #sceneBtn, header #signoutBtn { display: none; }
-    header.open .tab, header.open #scoresBtn, header.open #officeBtn, header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
+    header .who, header #sceneBtn, header #signoutBtn { display: none; }
+    header.open #sceneBtn, header.open #signoutBtn { display: block; order: 2; margin: 0; }
     header button, header a.tab { min-height: 44px; padding: 0 12px; line-height: 42px; }
     #menuBtn { display: block; }
     /* All the cats in one row, each with a badge for what it's up to. */
@@ -394,6 +370,33 @@
     #photoBtn .long { display: none; }
     #mentionMenu { left: 10px; bottom: 62px; }
   }
+  /* What's left: one button, three tabs (work left, crew, done), and the way to the Office, Scores and Skills. */
+  #hubBtn { background: var(--mention); color: #2b1f00; border-color: var(--mention); font-weight: 700; }
+  #hubBox { width: min(860px, calc(100vw - 20px)); }
+  #hubTabs, #hubMore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  #hubTabs button, #hubMore button, #hubMore a { display: grid; place-items: center; min-height: 48px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; padding: 0 6px; }
+  #hubTabs button[aria-selected=true] { background: var(--mention); color: #2b1f00; border-color: var(--mention); }
+  #hubMore { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 20px; }
+  #hubBox #board { background: none; border: 0; margin-top: 16px; } #hubBox #board summary { padding: 10px 0; min-height: 44px; } #hubBox #boardCards { padding: 0; }
+  .lbig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
+  .lbig div { background: var(--panel2); border-radius: 12px; padding: 12px; font-size: 14px; color: var(--muted); line-height: 1.3; }
+  .lbig b { display: block; font-size: 30px; line-height: 1.15; color: var(--mention); }
+  .lrow { display: grid; grid-template-columns: 170px 1fr 100px; gap: 4px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .lrow small { display: block; font-size: 13px; color: var(--muted); }
+  .lrow i { display: block; height: 11px; border-radius: 6px; background: var(--panel2); overflow: hidden; } .lrow u { display: block; height: 100%; background: #7fe0a0; }
+  .lrow b { text-align: right; color: var(--mention); font-variant-numeric: tabular-nums; }
+  .ccard { background: var(--panel2); border-radius: 12px; border-left: 5px solid #7fe0a0; padding: 12px; margin: 8px 0; }
+  .ccard.help, .ccard.asleep { border-color: #ff9d8a; } .ccard.sat { border-color: var(--mention); } .ccard.free { border-color: var(--muted); }
+  .ctop { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.3; } .ctop .avatar { width: 34px; height: 34px; font-size: 18px; flex: none; }
+  .ctop .st { display: block; font-weight: 700; color: #7fe0a0; } .help .st, .asleep .st { color: #ff9d8a; } .sat .st { color: var(--mention); } .free .st { color: var(--muted); }
+  .ctop button { margin-left: auto; background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: 8px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .ccard dl { display: grid; grid-template-columns: 105px 1fr; gap: 3px 10px; margin: 8px 0 0; font-size: 14px; line-height: 1.4; } .ccard dt { color: var(--muted); } .ccard dd { margin: 0; overflow-wrap: anywhere; } .ccard .no { color: var(--muted); }
+  @media (max-width: 700px) {
+    header #hubBtn { order: 1; flex-basis: 100%; }
+    .lbig b { font-size: 25px; } .lbig div { padding: 9px; font-size: 13px; }
+    .lrow { grid-template-columns: 1fr auto; } .lrow i { grid-column: 1 / -1; grid-row: 2; }
+    #hubTabs button, #hubMore button, #hubMore a { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -411,9 +414,7 @@
     <h1>🐾 Kitty Cat Code Lounge</h1>
     <span class="who" id="whoLabel"></span>
     <button id="menuBtn" aria-expanded="false">☰ Menu</button>
-    <button id="scoresBtn">🏆 Scores</button>
-    <button id="officeBtn">🏢 Office</button> <button id="doneBtn">✅ Done</button>
-    <a class="tab" href="skillsets.html">🧰 Skills</a>
+    <button id="hubBtn">📊 What’s left</button>
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
     <button id="signoutBtn">Sign out</button>
   </header>
@@ -423,24 +424,6 @@
     <div class="zone" id="nap"><h2>📬 Has mail</h2><div class="cats"></div></div>
     <div class="zone"><h2>Wins</h2><div id="jar" aria-hidden="true"></div><div id="jarText"></div></div>
   </section>
-  <details id="who">
-    <summary id="whoSummary">👀 Who's on what</summary>
-    <div id="whoRows"></div>
-  </details>
-  <details id="board">
-    <summary id="boardSummary">📋 Open jobs</summary>
-    <div id="boardCards">
-    <div class="card">
-      <h3>📋 Open jobs</h3>
-      <div id="ideasList"><div class="none">No open jobs.</div></div>
-    </div>
-    <div class="card">
-      <h3>🔧 Build info</h3>
-      <div id="buildInfo"><div class="none">Loading…</div></div>
-      <button id="shareBuildBtn">Share build info to the room</button>
-    </div>
-    </div>
-  </details>
   <div id="messages"></div>
   <div id="replyBar" hidden><div class="quote" id="replyTo"></div><button type="button" id="replyX">Cancel reply</button></div>
   <div id="quickBar" hidden><div class="top"><span id="quickTo"></span><button type="button" id="quickX">Close</button></div><div class="list" id="quickList"></div></div>
@@ -472,10 +455,36 @@
   <div class="error" id="rateError"></div>
   <button class="close">Cancel</button>
 </dialog>
-<dialog id="doneBox" aria-labelledby="doneTitle">
-  <h2 id="doneTitle" tabindex="-1" autofocus>✅ Done Board</h2>
-  <p>What the crew has finished, and how fast. Counted from the live Wristbands app's own files, never from memory.</p>
-  <div id="doneBody"><p>Loading…</p></div>
+<dialog id="hubBox" aria-labelledby="hubTitle">
+  <h2 id="hubTitle" tabindex="-1" autofocus>📊 What’s left</h2>
+  <div id="hubTabs" role="tablist" aria-label="What to look at">
+    <button type="button" role="tab" id="tab-left" data-tab="left" aria-controls="pane-left">📊 Work left</button>
+    <button type="button" role="tab" id="tab-crew" data-tab="crew" aria-controls="pane-crew">🐾 Crew</button>
+    <button type="button" role="tab" id="tab-done" data-tab="done" aria-controls="pane-done">✅ Done</button>
+  </div>
+  <section id="pane-left" role="tabpanel" aria-labelledby="tab-left"><p>Loading…</p></section>
+  <section id="pane-crew" role="tabpanel" aria-labelledby="tab-crew" hidden>
+    <div id="crewCards"></div>
+  <details id="board">
+    <summary id="boardSummary">📋 Open jobs</summary>
+    <div id="boardCards">
+    <div class="card">
+      <h3>📋 Open jobs</h3>
+      <div id="ideasList"><div class="none">No open jobs.</div></div>
+    </div>
+    <div class="card">
+      <h3>🔧 Build info</h3>
+      <div id="buildInfo"><div class="none">Loading…</div></div>
+      <button id="shareBuildBtn">Share build info to the room</button>
+    </div>
+    </div>
+  </details>
+  </section>
+  <section id="pane-done" role="tabpanel" aria-labelledby="tab-done" hidden>
+    <p>What the crew has finished, and how fast. Counted from the live Wristbands app's own files, never from memory.</p>
+    <div id="doneBody"><p>Loading…</p></div>
+  </section>
+  <div id="hubMore"><button type="button" id="officeBtn">🏢 Office</button><button type="button" id="scoresBtn">🏆 Scores</button><a href="skillsets.html">🧰 Skills</a></div>
   <button class="close">Close</button>
 </dialog>
 <dialog id="officeBox" aria-labelledby="officeTitle">
@@ -728,7 +737,8 @@
   }
 
   function renderBoard(messages, reads, jobs) {
-    const ideas = [...jobs.values()].filter((j) => j.state === "open" || j.state === "taken").reverse();
+    const chat = (m) => m.sender_seat === "Kitty Cat" && !/^📋 JOB →/u.test(m.body);
+    const ideas = [...jobs.values()].filter((j) => j.state === "taken" || (j.state === "open" && !chat(j.m))).reverse();
     $("boardSummary").textContent = "📋 Open jobs: " + ideas.length;
     const il = $("ideasList");
     if (!ideas.length) {
@@ -781,36 +791,43 @@
       return unread ? { id, zone: "nap", note: (unread > 99 ? "99+" : unread) + " to read" } : { id, zone: "sofa", note: i % 2 ? "All clear here." : "Watching the door." };
     });
   }
-  // Who's on what: the job each seat has taken, when, and when it last posted.
-  // Quiet = no post for 12 hours. Reads the same jobs as the cat room.
-  const QUIET_HOURS = 12;
-  function renderWho(messages, jobs) {
-    const lastPost = new Map();
-    messages.forEach((m) => lastPost.set(m.sender_seat, m.created_at));
-    const quiet = (id) => !lastPost.has(id) || Date.now() - new Date(lastPost.get(id)).getTime() > QUIET_HOURS * 3600000;
-    const seen = (id) => lastPost.has(id) ? "posted <b" + (quiet(id) ? ' class="old"' : "") + ">" + ageText(lastPost.get(id)) + "</b>" : "never posted";
-    const taken = [...jobs.values()].filter((j) => j.state === "taken");
-    const crew = Object.keys(SEATS).filter((id) => id !== "Scott");
-    const working = crew.filter((id) => taken.some((j) => j.by === id));
-    const free = crew.filter((id) => !working.includes(id));
-    const rows = working.map((id) => {
-      const mine = taken.filter((j) => j.by === id);
-      const job = mine[mine.length - 1];
-      const info = seatInfo(id);
-      const title = job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
-      return '<div class="wrow' + (quiet(id) ? " quiet" : "") + '"><div class="seat"><span class="avatar" style="background:' + info.color + '">' +
-        avatarHtml(info) + "</span>" + esc(info.name) + '</div><div class="job"><a href="#m' + job.m.id + '"><span class="id">#' + job.m.id + "</span>" +
-        esc(title.length > 120 ? title.slice(0, 120) + "…" : title) + "</a>" + (mine.length > 1 ? " (+" + (mine.length - 1) + " more)" : "") +
-        '</div><div class="wsince">taken ' + ageText(job.since || job.m.created_at) + '</div><div class="wseen">' + seen(id) + "</div></div>";
-    });
-    if (free.length) rows.push('<div class="wquiet">💤 No job: ' + free.map((id) => esc(seatInfo(id).name) + " " + seen(id)).join(" · ") + "</div>");
-    const html = rows.join("");
-    if ($("whoRows").dataset.html !== html) { $("whoRows").innerHTML = html; $("whoRows").dataset.html = html; }
-    $("whoSummary").innerHTML = "👀 Who's on what <span>· " + working.length + " working · " + free.length + " with no job</span>";
+  // The Crew tab: each cat's jobs, straight from the room's own job lines (JOB @Name:, #news, DONE, BLOCKED, VERIFIED).
+  // No job line = we say so, never a guess.
+  const QUIET_HOURS = 8;
+  const CREW_WORDS = { help: "🆘 Needs help", asleep: "😴 Asleep", sat: "📦 No news", working: "🛠 Working", free: "👋 No job" };
+  function crewStates(messages, jobs) {
+    const last = new Map(), order = Object.keys(CREW_WORDS), all = [...jobs.values()];
+    messages.forEach((m) => { if (!isReaction(m)) last.set(SEAT_ALIASES[m.sender_seat] || m.sender_seat, m); });
+    return officeStates(messages, jobs).filter((o) => o.id !== "Scott").map((o) => {
+      const post = last.get(o.id), by = all.filter((j) => (SEAT_ALIASES[j.by] || j.by) === o.id);
+      const quiet = !post || Date.now() - new Date(post.created_at).getTime() > QUIET_HOURS * 3600000;
+      const state = o.state === "stuck" ? "help" : quiet ? "asleep" : { sat: "sat", working: "working" }[o.state] || "free";
+      const done = by.filter((j) => j.state === "done" || j.state === "verified").sort((a, b) => new Date(a.since) - new Date(b.since));
+      return { id: o.id, state, post, mine: by.filter((j) => j.state === "taken"), done, unchecked: done.filter((j) => j.state === "done" && Date.now() - new Date(j.since).getTime() < 2 * 86400000) };
+    }).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+  }
+  function pacific(iso) {
+    return new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+  function renderCrew(messages, jobs) {
+    const cut = (t) => { t = t.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").trim(); return esc(t.length > 90 ? t.slice(0, 90) + "…" : t); };
+    const link = (j) => '<a href="#m' + j.m.id + '">#' + j.m.id + " " + cut(j.m.body.split("\n")[0]) + "</a>";
+    const when = (t) => pacific(t) + " (" + ageText(t) + ")", no = (t) => '<span class="no">' + t + "</span>";
+    const html = crewStates(messages, jobs).map(({ id, state, post, mine, done, unchecked }) => {
+      const info = seatInfo(id), job = mine[mine.length - 1], old = done[done.length - 1], row = (k, v) => "<dt>" + k + "</dt><dd>" + v + "</dd>";
+      return '<div class="ccard ' + state + '"><div class="ctop"><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span><div><b>" + esc(info.name) +
+        '</b><span class="st">' + CREW_WORDS[state] + '</span></div><button type="button" data-ping="' + esc(id) + '">' + (state === "asleep" ? "Wake up" : "Message") + "</button></div><dl>" +
+        row("Doing", job ? link(job) : no("No job line yet")) + row("Jobs left", mine.length) +
+        (job ? row("Last news", when(job.news > job.since ? job.news : job.since)) : "") +
+        row("Handed in", old ? link(old) + " · " + when(old.since) : no("Nothing marked done yet")) +
+        (unchecked.length ? row("Waiting for", "a check of " + unchecked.map((j) => "#" + j.m.id).join(", ")) : "") +
+        row("Last post", post ? when(post.created_at) + ' · <a href="#m' + post.id + '">' + cut(post.body.replace(/\s+/g, " ")) + "</a>" : "Never") + "</dl></div>";
+    }).join("");
+    if ($("crewCards").dataset.html !== html) { $("crewCards").innerHTML = html; $("crewCards").dataset.html = html; }
   }
   function renderScene(messages, reads) {
     const jobs = findJobs(messages);
-    renderWho(messages, jobs);
+    renderCrew(messages, jobs);
     const cats = seatCats(messages, reads, jobs);
     for (const zone of ["bench", "sofa", "nap"]) {
       const here = cats.filter((c) => c.zone === zone);
@@ -1113,11 +1130,40 @@
       pickKind(rateKind);
     }
   });
-  $("scoresBtn").addEventListener("click", () => $("scoreBox").showModal());
-  $("doneBtn").addEventListener("click", async () => {
-    $("doneBox").showModal();
+  // ---- What's left: one button for everything -------------------------
+  function showTab(name) {
+    document.querySelectorAll("#hubTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+    ["left", "crew", "done"].forEach((n) => { $("pane-" + n).hidden = n !== name; });
+    $("hubBox").scrollTop = 0;
+  }
+  function renderLeft(left) {
+    if (!left) { $("pane-left").innerHTML = "<p>Not counted yet. The count is made after each go-live.</p>"; return; }
+    const n = (v) => v.toLocaleString("en-US");
+    const rows = (d) => Object.keys(d).filter((k) => k !== "total").map((k) => '<div class="lrow"><div>' + esc(k) + "<small>" + n(d[k]) + " of " + n(d.total) + ' done</small></div><i><u style="width:' + d[k] / d.total * 100 + '%"></u></i><b>' + n(d.total - d[k]) + " left</b></div>").join("");
+    const { big, all, shows } = left;
+    $("pane-left").innerHTML =
+      '<div class="lbig"><div><b>' + n(big.total - big.Stories) + "</b>big DJs need a story</div><div><b>" + n(big.total - big.Styles) + "</b>big DJs need a style</div><div><b>" + n(shows.total - shows["Style known"]) + "</b>festivals still say “Not sure yet”</div></div>" +
+      "<p>A big DJ is on 4 or more of our line-ups.</p><h3>" + n(big.total) + " big DJs</h3>" + rows(big) + "<h3>All " + n(all.total) + " DJs</h3>" + rows(all) + "<h3>" + n(shows.total) + " festivals</h3>" + rows(shows) +
+      "<p>Counted " + esc(left.counted) + ", from the live Wristbands app.</p>";
+  }
+  document.querySelectorAll("#hubTabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  $("hubBtn").addEventListener("click", () => { showTab("left"); $("hubBox").showModal(); loadDone(); });
+  $("scoresBtn").addEventListener("click", () => { $("hubBox").close(); $("scoreBox").showModal(); });
+  $("officeBtn").addEventListener("click", () => { $("hubBox").close(); $("officeBox").showModal(); renderOffice(lastMessages); });
+  // Tags the cat and opens its quick messages; a sleeping cat gets a wake-up line. Nothing sends until you press Send.
+  function pingSeat(id) {
+    const asleep = crewStates(lastMessages, findJobs(lastMessages)).some((c) => c.id === id && c.state === "asleep");
+    tagSeat(id, asleep ? "👋 Wake-up ping: are you free? " + (id === "S-Dot" ? "(@KittyCat please ring Dot's doorbell) " : "") : "");
+  }
+  $("hubBox").addEventListener("click", (e) => {
+    const ping = e.target.closest("[data-ping]"), post = e.target.closest('a[href^="#m"]');
+    if (ping || post) $("hubBox").close();
+    if (ping) pingSeat(ping.dataset.ping);
+  });
+  async function loadDone() {
     try {
       const d = await (await fetch("done.json", { cache: "no-store" })).json();
+      renderLeft(d.left);
       const days = Object.keys(d.days).sort(), [d0, d1, d2] = days.slice(-3).reverse(); // newest first
       const nice = (k) => new Date(k + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
       const rows = Object.keys(d.days[d0]).map((n) => {
@@ -1134,9 +1180,8 @@
         (d.practice.length ? '<h3>🧪 In the practice copy, waiting for El Gato</h3><ul class="dlist">' + d.practice.map((x) => "<li>" + x.replace(/</g, "&lt;") + "</li>").join("") + "</ul>" : "") +
         (d.lab.length ? '<h3>🔬 Checked in the Lab, not built yet</h3><ul class="dlist">' + d.lab.map((x) => "<li>" + x.replace(/</g, "&lt;") + "</li>").join("") + "</ul>" : "") +
         '<p>Counted ' + d.updated + '. A day counts what went live that day (Pacific). Practice is never added to the live totals.</p>';
-    } catch (err) { $("doneBody").innerHTML = "<p>The Done Board didn't load. Please try again.</p>"; }
-  });
-  $("officeBtn").addEventListener("click", () => { $("officeBox").showModal(); renderOffice(lastMessages); });
+    } catch (err) { $("doneBody").innerHTML = $("pane-left").innerHTML = "<p>This didn't load. Please try again.</p>"; }
+  }
   document.querySelectorAll("dialog .close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
   // ---- the cat lounge --------------------------------------------------
@@ -1192,14 +1237,12 @@
     tagSeat(hit.dataset.tag, words + (words && hit.dataset.tag === "S-Dot" ? "(@KittyCat please ring Dot's doorbell) " : ""));
   });
   if (matchMedia("(max-width: 700px)").matches) $("bodyInput").placeholder = "Say something…";
-  $("who").open = !matchMedia("(max-width: 700px)").matches;
   $("menuBtn").addEventListener("click", () => {
     const open = document.querySelector("#room header").classList.toggle("open");
     $("menuBtn").setAttribute("aria-expanded", open);
   });
   function showScene(show) {
     $("scene").hidden = !show;
-    $("who").hidden = !show;
     $("sceneBtn").textContent = show ? "Hide room" : "Show room";
     $("sceneBtn").setAttribute("aria-expanded", show);
   }
