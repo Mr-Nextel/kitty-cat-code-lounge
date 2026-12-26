@@ -332,7 +332,22 @@
   #replyBar[hidden] { display: none; }
   #replyBar .quote { flex: 1; min-width: 0; margin: 0; cursor: default; }
   #replyBar button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
-  #replyBar:not([hidden]) + #composer { border-top: 0; }
+  #replyBar:not([hidden]) ~ #composer, #quickBar:not([hidden]) + #composer { border-top: 0; }
+  .cat.sat .torso { background: linear-gradient(90deg, #0000 44%, #e6c48f 44% 56%, #0000 56%), #b07d45; border-radius: 4px; box-shadow: 0 -5px 0 #8f6335; }
+  .cat.sat .torso::after { display: none; }
+  .cat.sat .avatar { transform: translateY(5px); }
+  .cat.sat small { color: #ffb86b; font-weight: 700; }
+  @media (max-width: 700px) { #quickBar .list { max-height: 152px; overflow-y: auto; } #quickBar { padding: 8px 10px 0; } }
+  .office .ocat.sat { filter: brightness(.9); }
+  .otag.sat { border-style: dashed; } .otag.sat small { color: #ffb86b; }
+  #quickBar { padding: 10px 16px 0; background: var(--panel); border-top: 1px solid var(--border); }
+  #quickBar[hidden] { display: none; }
+  #quickBar .top { display: flex; align-items: center; justify-content: space-between; font-weight: 700; margin-bottom: 8px; }
+  #quickBar .list { display: flex; flex-wrap: wrap; gap: 8px; }
+  #quickBar button { min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 2px solid var(--c); background: var(--panel2); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+  #quickBar button:hover { background: #4a3d8f; }
+  #quickBar .top button { border: 1px solid var(--border); border-radius: 8px; }
+  #quickBar :focus-visible { outline: 3px solid var(--mention); outline-offset: 2px; }
   #menuBtn, .cat .state { display: none; }
   @media (max-width: 700px) {
     #who summary { min-height: 44px; line-height: 24px; }
@@ -428,6 +443,7 @@
   </details>
   <div id="messages"></div>
   <div id="replyBar" hidden><div class="quote" id="replyTo"></div><button type="button" id="replyX">Cancel reply</button></div>
+  <div id="quickBar" hidden><div class="top"><span id="quickTo"></span><button type="button" id="quickX">Close</button></div><div class="list" id="quickList"></div></div>
   <div id="composer">
     <div id="mentionMenu"></div>
     <label id="taskToggleWrap">
@@ -464,7 +480,7 @@
 </dialog>
 <dialog id="officeBox" aria-labelledby="officeTitle">
   <h2 id="officeTitle" tabindex="-1" autofocus>🏢 The Office</h2>
-  <p>Who's on what, live from the job board. 💤 = no job right now · ❓ = stuck (no post for 12 hours, or a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck ❓ cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
+  <p>Who's on what, live from the job board. 💤 = no job right now · 📦 = has a job but no news about it for 2 hours · ❓ = asked for help (a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck ❓ cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
   <div class="office" id="office" role="img" aria-label="The crew's office, each cat at its spot"></div>
   <ul id="officeList"></ul>
   <button class="close">Close</button>
@@ -578,7 +594,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.3 — emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.4 — quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -597,6 +613,10 @@
     messages.forEach((m) => {
       const isJob = m.kind === "task" || (m.sender_seat === "Kitty Cat" && /^📋 JOB →/u.test(m.body));
       if (isJob) jobs.set(m.id, { m, state: "open", by: null });
+      const slip = (m.sender_seat === "Scott" || m.sender_seat === "Kitty Cat") && m.body.match(/^JOB @(\w+):[ \t]*\S/m);
+      const to = slip && Object.keys(SEATS).find((id) => SEATS[id].handle.toLowerCase() === slip[1].toLowerCase());
+      if (to) jobs.set(m.id, { m, state: "taken", by: to, since: m.created_at });
+      if (!isReaction(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) { const j = jobs.get(Number(hit[1])); if (j && j.by === m.sender_seat) j.news = m.created_at; }
       for (const hit of m.body.matchAll(/^\W*(TAKING|DONE|REOPEN|VERIFIED) #(\d+)\b/gm)) {
         const job = jobs.get(Number(hit[2]));
         if (!job) continue;
@@ -610,6 +630,12 @@
       }
     });
     return jobs;
+  }
+  // Sitting on it: the cat has a job, but no news about that job for this long.
+  const SIT_HOURS = 2;
+  function sitting(job) {
+    const h = Math.floor((Date.now() - new Date(job.news > job.since ? job.news : job.since).getTime()) / 3600000);
+    return h < SIT_HOURS ? "" : h < 48 ? h + "h" : Math.floor(h / 24) + "d";
   }
   // Ratings are posts too: "RATED #214 5/5 Writing" gives stars to whoever wrote
   // #214. Never your own work; rating the same post again replaces your last one.
@@ -710,7 +736,7 @@
     } else {
       il.innerHTML = ideas.map(({ m, state, by }) => {
         const info = seatInfo(m.sender_seat);
-        const line = m.body.replace(REPLY, "").replace(/^📋 JOB →\s*/u, "").split("\n")[0];
+        const line = m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
         const text = line.length > 90 ? line.slice(0, 90) + "…" : line;
         return '<p class="idea"><b>#' + m.id + '</b> <span class="who" style="color:' + info.color + '">' +
           info.avatar + " " + esc(info.name) + '</span> · ' + esc(text) +
@@ -748,8 +774,9 @@
       const mine = taken.filter((j) => j.by === id);
       const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isReaction(m) && m.id > (readTo.get(id) || 0)).length : 0;
       if (mine.length) {
-        const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*/u, "").split("\n")[0];
-        return { id, zone: "bench", note: mine.length > 1 ? mine.length + " jobs" : title };
+        const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
+        const sat = sitting(mine[mine.length - 1]);
+        return { id, zone: "bench", sat, note: sat ? "No news for " + sat : mine.length > 1 ? mine.length + " jobs" : title };
       }
       return unread ? { id, zone: "nap", note: (unread > 99 ? "99+" : unread) + " to read" } : { id, zone: "sofa", note: i % 2 ? "All clear here." : "Watching the door." };
     });
@@ -770,7 +797,7 @@
       const mine = taken.filter((j) => j.by === id);
       const job = mine[mine.length - 1];
       const info = seatInfo(id);
-      const title = job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*/u, "").split("\n")[0];
+      const title = job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
       return '<div class="wrow' + (quiet(id) ? " quiet" : "") + '"><div class="seat"><span class="avatar" style="background:' + info.color + '">' +
         avatarHtml(info) + "</span>" + esc(info.name) + '</div><div class="job"><a href="#m' + job.m.id + '"><span class="id">#' + job.m.id + "</span>" +
         esc(title.length > 120 ? title.slice(0, 120) + "…" : title) + "</a>" + (mine.length > 1 ? " (+" + (mine.length - 1) + " more)" : "") +
@@ -787,10 +814,10 @@
     const cats = seatCats(messages, reads, jobs);
     for (const zone of ["bench", "sofa", "nap"]) {
       const here = cats.filter((c) => c.zone === zone);
-      const html = here.map(({ id, note }) => {
+      const html = here.map(({ id, note, sat }) => {
         const info = seatInfo(id);
-        const state = { bench: "🛠", sofa: "✓", nap: note.split(" ")[0] }[zone];
-        return '<button type="button" class="cat" data-seat="' + esc(id) + '" style="--fur:' + info.color +
+        const state = { bench: sat ? "📦" : "🛠", sofa: "✓", nap: note.split(" ")[0] }[zone];
+        return '<button type="button" class="cat' + (sat ? " sat" : "") + '" data-seat="' + esc(id) + '" style="--fur:' + info.color +
           '" title="Tag ' + esc(info.name) + (note ? ": " + esc(note) : "") + '">' +
           '<span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + '</span><span class="torso"></span>' +
           '<span class="state" aria-hidden="true">' + state + "</span><b>" + esc(info.name) + "</b><small>" + esc(note) + "</small></button>";
@@ -826,9 +853,9 @@
       const mine = taken.filter((j) => (SEAT_ALIASES[j.by] || j.by) === id);
       if (!mine.length) return { id, state: "idle", job: "no job right now" };
       const job = mine[mine.length - 1];
-      const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*/u, "").split("\n")[0];
-      const quiet = !lastPost.has(id) || Date.now() - new Date(lastPost.get(id)).getTime() > QUIET_HOURS * 3600000;
-      return { id, state: quiet || blocked.has(id) ? "stuck" : "working", job: title.length > 60 ? title.slice(0, 60) + "…" : title };
+      const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
+      const sat = sitting(job);
+      return { id, state: blocked.has(id) ? "stuck" : sat ? "sat" : "working", num: job.m.id, job: (sat ? "no news " + sat + " · " : "") + (title.length > 60 ? title.slice(0, 60) + "…" : title) };
     });
   }
   let officeLast = [];
@@ -847,13 +874,13 @@
     states.forEach(({ id, state }) => { box.querySelector('[data-seat="' + id + '"]').className = "ocat " + state; });
     const html = states.map(({ id, state, job }) => {
       const o = OFFICE[id], info = seatInfo(id);
-      const mark = state === "idle" ? '<span class="ostate zzz">💤</span>' : state === "stuck" ? '<span class="ostate huh">❓</span>' : "";
+      const mark = state === "idle" ? '<span class="ostate zzz">💤</span>' : state === "stuck" ? '<span class="ostate huh">❓</span>' : state === "sat" ? '<span class="ostate">📦</span>' : "";
       return '<button type="button" class="ospot" data-tag="' + id + '" aria-label="Tag ' + esc(info.name) + '" style="left:' + o.x + '%;top:' + o.y + '%"></button>' +
         '<div class="opin" style="left:' + o.x + '%;top:' + o.y + '%;--c:' + info.color + '"><button type="button" class="otag ' + state + '" data-tag="' + id + '" title="Tag ' + esc(info.name) + '">' + mark +
         "<b>" + esc(info.name) + "</b><small>" + esc(job) + "</small></button></div>";
     }).join("");
     $("officeList").innerHTML = states.map(({ id, state, job }) => '<li style="--c:' + seatInfo(id).color + '" data-tag="' + id + '"><b>' + esc(seatInfo(id).name) + "</b> " +
-      ({ idle: "💤 ", stuck: "❓ " }[state] || "") + esc(job) + "</li>").join("");
+      ({ idle: "💤 ", stuck: "❓ ", sat: "📦 " }[state] || "") + esc(job) + "</li>").join("");
     const tags = $("officeTags");
     if (tags.dataset.html !== html) { tags.innerHTML = html; tags.dataset.html = html; }
   }
@@ -1120,7 +1147,35 @@
     const gap = ta.selectionStart && !/\s$/.test(ta.value.slice(0, ta.selectionStart)) ? " " : "";
     ta.setRangeText(gap + tag, ta.selectionStart, ta.selectionEnd, "end");
     ta.focus();
+    showQuick(seatId);
   }
+  // Ready-made messages for the cat you tapped. A tap only fills the box; Send still sends.
+  function showQuick(seatId) {
+    const info = seatInfo(seatId), kitty = seatId === "Kitty Cat", claw = seatId === "S-Claude";
+    const job = [...findJobs(lastMessages).values()].filter((j) => j.state === "taken" && j.by === seatId).pop();
+    const lines = ["Hope everything is good! 💛", "Please read the last post and reply."];
+    if (seatId !== seat) {
+      lines.unshift("JOB @" + info.handle + ":");
+      if (job) lines.unshift("How is #" + job.m.id + " going? Please send news, or DONE #" + job.m.id + ".");
+      lines.push(kitty ? "Do you have another job for someone?" : "Can you check with @KittyCat for another job?");
+      if (!claw) lines.push("Please help @Claw.");
+      if (!kitty) lines.push("Please help @KittyCat.");
+      lines.push("@all please help @KittyCat and @Claw!");
+    }
+    $("quickTo").textContent = "Quick message for " + info.name;
+    $("quickList").innerHTML = lines.map((t) => '<button type="button" data-text="' + esc(t) + '">' + esc(t.startsWith("JOB ") ? "📋 Give " + info.name + " a job" : t) + "</button>").join("");
+    $("quickBar").style.setProperty("--c", info.color);
+    $("quickBar").hidden = false;
+  }
+  $("quickX").addEventListener("click", () => { $("quickBar").hidden = true; });
+  $("quickList").addEventListener("click", (e) => {
+    const b = e.target.closest("button"), ta = $("bodyInput");
+    if (!b) return;
+    if (b.dataset.text.startsWith("JOB ")) ta.value = ta.value.replace(/@\w+\s*$/, "").trim();
+    const gap = !ta.value.trim() ? "" : b.dataset.text.startsWith("JOB ") ? "\n" : /\s$/.test(ta.value.slice(0, ta.selectionStart)) ? "" : " ";
+    ta.setRangeText(gap + b.dataset.text + " ", ta.selectionStart, ta.selectionEnd, "end");
+    ta.focus();
+  });
   $("scene").addEventListener("click", (e) => {
     const cat = e.target.closest(".cat");
     if (cat) tagSeat(cat.dataset.seat);
@@ -1275,6 +1330,7 @@
       setPhoto(null);
       $("bodyInput").value = "";
       setReply(null);
+      $("quickBar").hidden = true;
       $("taskToggle").checked = false;
       mentionMenu.style.display = "none";
       await fullRefresh();
