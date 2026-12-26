@@ -622,8 +622,8 @@
     messages.forEach((m) => {
       const isJob = m.kind === "task" || (m.sender_seat === "Kitty Cat" && /^📋 JOB →/u.test(m.body));
       if (isJob) jobs.set(m.id, { m, state: "open", by: null });
-      const slip = (m.sender_seat === "Scott" || m.sender_seat === "Kitty Cat") && m.body.match(/^JOB @(\w+):[ \t]*\S/m);
-      const to = slip && Object.keys(SEATS).find((id) => SEATS[id].handle.toLowerCase() === slip[1].toLowerCase());
+      const slip = (m.sender_seat === "Scott" || m.sender_seat === "Kitty Cat") && m.body.match(/^JOB @(\w+(?: \w+)*):[ \t]*\S/m);
+      const to = slip && Object.keys(SEATS).find((id) => [SEATS[id].handle, SEATS[id].name, SEATS[id].name.split(" ")[0]].some((n) => n.toLowerCase() === slip[1].toLowerCase()));
       if (to) jobs.set(m.id, { m, state: "taken", by: to, since: m.created_at });
       if (!isReaction(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) { const j = jobs.get(Number(hit[1])); if (j && j.by === m.sender_seat) j.news = m.created_at; }
       for (const hit of m.body.matchAll(/^\W*(TAKING|DONE|REOPEN|VERIFIED) #(\d+)\b/gm)) {
@@ -746,7 +746,7 @@
     } else {
       il.innerHTML = ideas.map(({ m, state, by }) => {
         const info = seatInfo(m.sender_seat);
-        const line = m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
+        const line = m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
         const text = line.length > 90 ? line.slice(0, 90) + "…" : line;
         return '<p class="idea"><b>#' + m.id + '</b> <span class="who" style="color:' + info.color + '">' +
           info.avatar + " " + esc(info.name) + '</span> · ' + esc(text) +
@@ -784,7 +784,7 @@
       const mine = taken.filter((j) => j.by === id);
       const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isReaction(m) && m.id > (readTo.get(id) || 0)).length : 0;
       if (mine.length) {
-        const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
+        const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
         const sat = sitting(mine[mine.length - 1]);
         return { id, zone: "bench", sat, note: sat ? "No news for " + sat : mine.length > 1 ? mine.length + " jobs" : title };
       }
@@ -810,7 +810,7 @@
     return new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
   function renderCrew(messages, jobs) {
-    const cut = (t) => { t = t.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").trim(); return esc(t.length > 90 ? t.slice(0, 90) + "…" : t); };
+    const cut = (t) => { t = t.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").trim(); return esc(t.length > 90 ? t.slice(0, 90) + "…" : t); };
     const link = (j) => '<a href="#m' + j.m.id + '">#' + j.m.id + " " + cut(j.m.body.split("\n")[0]) + "</a>";
     const when = (t) => pacific(t) + " (" + ageText(t) + ")", no = (t) => '<span class="no">' + t + "</span>";
     const html = crewStates(messages, jobs).map(({ id, state, post, mine, done, unchecked }) => {
@@ -870,7 +870,7 @@
       const mine = taken.filter((j) => (SEAT_ALIASES[j.by] || j.by) === id);
       if (!mine.length) return { id, state: "idle", job: "no job right now" };
       const job = mine[mine.length - 1];
-      const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+:\s*/u, "").split("\n")[0];
+      const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
       const sat = sitting(job);
       return { id, state: blocked.has(id) ? "stuck" : sat ? "sat" : "working", num: job.m.id, job: (sat ? "no news " + sat + " · " : "") + (title.length > 60 ? title.slice(0, 60) + "…" : title) };
     });
