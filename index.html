@@ -317,7 +317,7 @@
   .cat.sat .torso { background: linear-gradient(90deg, #0000 44%, #e6c48f 44% 56%, #0000 56%), #b07d45; border-radius: 4px; box-shadow: 0 -5px 0 #8f6335; }
   .cat.sat .torso::after { display: none; }
   .cat.sat .avatar { transform: translateY(5px); }
-  .cat.sat small { color: #ffb86b; font-weight: 700; }
+  .cat.sat small, .cat.waiting small, .cat.read small, .otag.read small, .cat.stuck small, .otag.waiting small { color: #ffb86b; font-weight: 700; }
   @media (max-width: 700px) { #quickBar .list { max-height: 152px; overflow-y: auto; } #quickBar { padding: 8px 10px 0; } }
   .office .ocat.sat { filter: brightness(.9); }
   .otag.sat { border-style: dashed; } .otag.sat small { color: #ffb86b; }
@@ -384,6 +384,7 @@
   #glance :focus-visible, .more:focus-visible, #composer :focus-visible { outline: 3px solid var(--mention); outline-offset: 2px; }
   .body.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
   .more { display: block; background: none; border: 0; padding: 0 2px; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .older { align-self: center; flex: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #taskToggle { width: 22px; height: 22px; margin: 0; }
   #composer #photoBtn { align-items: center; justify-content: center; gap: 6px; min-height: 44px; } #sendBtn { min-height: 44px; }
@@ -416,9 +417,9 @@
   .lrow i { display: block; height: 11px; border-radius: 6px; background: var(--panel2); overflow: hidden; } .lrow u { display: block; height: 100%; background: #7fe0a0; }
   .lrow b { text-align: right; color: var(--mention); font-variant-numeric: tabular-nums; }
   .ccard { background: var(--panel2); border-radius: 12px; border-left: 5px solid #7fe0a0; padding: 12px; margin: 8px 0; }
-  .ccard.help, .ccard.asleep { border-color: #ff9d8a; } .ccard.sat { border-color: var(--mention); } .ccard.free { border-color: var(--muted); }
+  .ccard.help, .ccard.asleep { border-color: #ff9d8a; } .ccard.sat, .ccard.waiting, .ccard.read { border-color: var(--mention); } .ccard.free { border-color: var(--muted); }
   .ctop { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.3; } .ctop .avatar { width: 34px; height: 34px; font-size: 18px; flex: none; }
-  .ctop .st { display: block; font-weight: 700; color: #7fe0a0; } .help .st, .asleep .st { color: #ff9d8a; } .sat .st { color: var(--mention); } .free .st { color: var(--muted); }
+  .ctop .st { display: block; font-weight: 700; color: #7fe0a0; } .help .st, .asleep .st { color: #ff9d8a; } .sat .st, .waiting .st, .read .st { color: var(--mention); } .free .st { color: var(--muted); }
   .ctop button { margin-left: auto; background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: 8px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .ccard dl { display: grid; grid-template-columns: 105px 1fr; gap: 3px 10px; margin: 8px 0 0; font-size: 14px; line-height: 1.4; } .ccard dt { color: var(--muted); } .ccard dd { margin: 0; overflow-wrap: anywhere; } .ccard .no { color: var(--muted); }
   @media (max-width: 700px) {
@@ -453,12 +454,12 @@
     <div id="youList" hidden></div>
   </section>
   <section id="scene" aria-label="Who is doing what">
-    <div class="zone" id="bench"><h2>🛠 Working</h2><div class="cats"></div></div>
+    <div class="zone" id="bench"><h2>🛠 Has a job</h2><div class="cats"></div></div>
     <div class="zone" id="sofa"><h2>🛋 Caught up</h2><div class="cats"></div></div>
     <div class="zone" id="nap"><h2>📬 Has mail</h2><div class="cats"></div></div>
     <div class="zone"><h2>Wins</h2><div id="jar" aria-hidden="true"></div><div id="jarText"></div></div>
   </section>
-  <div id="messages"></div>
+  <div id="messages"><div class="empty">Getting the posts…</div></div>
   <div id="newSay" class="sr" role="status"></div>
   <div id="replyBar" hidden><div class="quote" id="replyTo"></div><button type="button" id="replyX">Cancel reply</button></div>
   <div id="quickBar" hidden><div class="top"><span id="quickTo"></span><button type="button" id="quickX">Close</button></div><div class="list" id="quickList"></div></div>
@@ -524,7 +525,7 @@
 </dialog>
 <dialog id="officeBox" aria-labelledby="officeTitle">
   <h2 id="officeTitle" tabindex="-1" autofocus>🏢 The Office</h2>
-  <p>Who's on what, live from the job board. 💤 = no job right now · 📦 = has a job but no news about it for 2 hours · ❓ = asked for help (a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck ❓ cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
+  <p>Who's on what, live from the job board. 💤 = no job right now · 📬 = was given a job and hasn't posted since · 👀 = has read its job, no post yet · 📦 = no news about its job for 2 hours · 🆘 = asked for help (a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck 🆘 cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
   <div class="office" id="office" role="img" aria-label="The crew's office, each cat at its spot"></div>
   <ul id="officeList"></ul>
   <button class="close">Close</button>
@@ -638,7 +639,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.5 — the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.6 — one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -785,15 +786,15 @@
   }
   function renderGlance(messages, jobs) {
     const put = (id, look, html) => { const box = $(id); if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; } if (look !== null) box.className = "tile " + look; };
-    const you = namesYou(messages), crew = crewStates(messages, jobs), name = (c) => esc(seatInfo(c.id).name);
-    const busy = crew.filter((c) => c.state === "working"), stuck = crew.filter((c) => c.state === "help" || c.state === "sat" || (c.state === "asleep" && c.mine.length));
+    const you = namesYou(messages), crew = crewStates(messages, jobs), name = (c) => esc(seatInfo(c.id).name), short = (c) => esc(seatInfo(c.id).name.split(" ")[0]);
+    const busy = crew.filter((c) => c.state === "working"), stuck = crew.filter((c) => c.state === "help" || c.state === "sat" || c.late), wait = crew.filter((c) => (c.state === "waiting" || c.state === "read") && !c.late);
     const free = openJobs(jobs).filter((j) => j.state === "open").length, boss = seat === "Scott" || seat === "Kitty Cat";
     if (!you.length) $("youList").hidden = true;
     put("gYou", you.length ? "look" : "", "<b>😎 For you</b><span>" + (you.length ? plural(you.length, "post") + (you.length === 1 ? " names" : " name") + ' you, no answer yet</span><button type="button" data-you aria-controls="youList">See</button>' : "✅ Nothing is waiting for your answer</span>"));
     put("youList", null, "<p>From the last 7 days. A reply or a 👍 clears it.</p>" + you.map((m) =>
       '<button type="button" data-go="' + m.id + '"><b style="color:' + seatInfo(m.sender_seat).color + '">' + esc(seatInfo(m.sender_seat).name) + "</b> · " + ageText(m.created_at) + " · " + esc(m.body.replace(REPLY, "").replace(/\s+/g, " ").slice(0, 110)) + "…</button>").join(""));
-    put("gWork", busy.length ? "" : "none", "<b>🛠 Working</b><span>" + (busy.map(name).join(", ") || "Nobody has a job") + (free ? "<i> · " + plural(free, "open job") + "</i>" : "") + "</span>" + (boss ? '<button type="button" data-give>Give a job</button>' : ""));
-    put("gStuck", stuck.length ? "look" : "none", "<b>📦 Stuck</b><span>" + (stuck.map((c) => name(c) + ({ help: " needs help", asleep: " is asleep", sat: ", no news" })[c.state]).join(" · ") || "Nobody") + "</span>" + (stuck.length ? '<button type="button" data-stuck>See</button>' : ""));
+    put("gWork", busy.length || wait.length ? "" : "none", "<b>🛠 Working</b><span>" + ([busy.map(short).join(", "), ...["read", "waiting"].map((k) => { const w = wait.filter((c) => c.state === k); return w.length ? MARKS[k] + (k === "read" ? " Read it: " : " No word yet: ") + w.map(short).join(", ") : ""; })].filter(Boolean).join(" · ") || "Nobody has a job") + (free ? "<i> · " + plural(free, "open job") + "</i>" : "") + "</span>" + (boss ? '<button type="button" data-give>Give a job</button>' : ""));
+    put("gStuck", stuck.length ? "look" : "none", "<b>📦 Stuck</b><span>" + (stuck.map((c) => name(c) + ({ help: " needs help", waiting: ", no word yet", read: " read the job, no word", sat: ", no news" })[c.state]).join(" · ") || "Nobody") + "</span>" + (stuck.length ? '<button type="button" data-stuck>See</button>' : ""));
   }
 
   function renderBoard(messages, reads, jobs) {
@@ -838,14 +839,14 @@
     messages.forEach((m) => readTo.set(m.sender_seat, Math.max(readTo.get(m.sender_seat) || 0, m.id)));
     // You are looking at the room now, so you are caught up.
     if (messages.length) readTo.set(seat, messages[messages.length - 1].id);
-    const taken = [...jobs.values()].filter((j) => j.state === "taken");
+    const taken = [...jobs.values()].filter((j) => j.state === "taken"), states = officeStates(messages, jobs);
     return Object.keys(SEATS).map((id, i) => {
       const mine = taken.filter((j) => j.by === id);
       const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isReaction(m) && m.id > (readTo.get(id) || 0)).length : 0;
       if (mine.length) {
         const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
-        const sat = sitting(mine[mine.length - 1]);
-        return { id, zone: "bench", sat, note: sat ? "No news for " + sat : mine.length > 1 ? mine.length + " jobs" : title };
+        const { state, note } = states.find((o) => o.id === id) || {};
+        return { id, zone: "bench", state, note: note ? note : mine.length > 1 ? mine.length + " jobs" : title };
       }
       return unread ? { id, zone: "nap", note: (unread > 99 ? "99+" : unread) + " to read" } : { id, zone: "sofa", note: i % 2 ? "All clear here." : "Watching the door." };
     });
@@ -853,16 +854,16 @@
   // The Crew tab: each cat's jobs, straight from the room's own job lines (JOB @Name:, #news, DONE, BLOCKED, VERIFIED).
   // No job line = we say so, never a guess.
   const QUIET_HOURS = 8;
-  const CREW_WORDS = { help: "🆘 Needs help", asleep: "😴 Asleep", sat: "📦 No news", working: "🛠 Working", free: "👋 No job" };
+  const CREW_WORDS = { help: "🆘 Needs help", sat: "📦 No news", read: "👀 Read the job, no word yet", waiting: "📬 Job waiting", asleep: "😴 Asleep", working: "🛠 Working", free: "👋 No job" };
   function crewStates(messages, jobs) {
     const last = new Map(), order = Object.keys(CREW_WORDS), all = [...jobs.values()];
     messages.forEach((m) => { if (!isReaction(m)) last.set(SEAT_ALIASES[m.sender_seat] || m.sender_seat, m); });
     return officeStates(messages, jobs).filter((o) => o.id !== "Scott").map((o) => {
       const post = last.get(o.id), by = all.filter((j) => (SEAT_ALIASES[j.by] || j.by) === o.id);
       const quiet = !post || Date.now() - new Date(post.created_at).getTime() > QUIET_HOURS * 3600000;
-      const state = o.state === "stuck" ? "help" : quiet ? "asleep" : { sat: "sat", working: "working" }[o.state] || "free";
+      const state = o.state === "stuck" ? "help" : o.state !== "idle" ? o.state : quiet ? "asleep" : "free";
       const done = by.filter((j) => j.state === "done" || j.state === "verified").sort((a, b) => new Date(a.since) - new Date(b.since));
-      return { id: o.id, state, post, mine: by.filter((j) => j.state === "taken"), done, unchecked: done.filter((j) => j.state === "done" && Date.now() - new Date(j.since).getTime() < 2 * 86400000) };
+      return { id: o.id, state, late: o.late, num: o.num, post, mine: by.filter((j) => j.state === "taken"), done, unchecked: done.filter((j) => j.state === "done" && Date.now() - new Date(j.since).getTime() < 2 * 86400000) };
     }).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
   }
   function pacific(iso) {
@@ -875,9 +876,9 @@
     const html = crewStates(messages, jobs).map(({ id, state, post, mine, done, unchecked }) => {
       const info = seatInfo(id), job = mine[mine.length - 1], old = done[done.length - 1], row = (k, v) => "<dt>" + k + "</dt><dd>" + v + "</dd>";
       return '<div class="ccard ' + state + '"><div class="ctop"><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span><div><b>" + esc(info.name) +
-        '</b><span class="st">' + CREW_WORDS[state] + '</span></div><button type="button" data-ping="' + esc(id) + '">' + (state === "asleep" ? "Wake up" : "Message") + "</button></div><dl>" +
+        '</b><span class="st">' + CREW_WORDS[state] + '</span></div><button type="button" data-ping="' + esc(id) + '">' + (state === "read" ? "Ask how it’s going" : state === "asleep" || state === "waiting" ? "Wake up" : "Message") + "</button></div><dl>" +
         row("Doing", job ? link(job) : no("No job line yet")) + row("Jobs left", mine.length) +
-        (job ? row("Last news", when(job.news > job.since ? job.news : job.since)) : "") +
+        (state === "waiting" || state === "read" ? row("Got the job", when(job.since) + ", no post since") : job ? row("Last news", when(job.news > job.since ? job.news : job.since)) : "") +
         row("Handed in", old ? link(old) + " · " + when(old.since) : no("Nothing marked done yet")) +
         (unchecked.length ? row("Waiting for", "a check of " + unchecked.map((j) => "#" + j.m.id).join(", ")) : "") +
         row("Last post", post ? when(post.created_at) + ' · <a href="#m' + post.id + '">' + cut(post.body.replace(/\s+/g, " ")) + "</a>" : "Never") + "</dl></div>";
@@ -885,16 +886,17 @@
     if ($("crewCards").dataset.html !== html) { $("crewCards").innerHTML = html; $("crewCards").dataset.html = html; }
   }
   function renderScene(messages, reads) {
+    lastReads = reads || lastReads;
     const jobs = findJobs(messages);
     renderCrew(messages, jobs);
     renderGlance(messages, jobs);
     const cats = seatCats(messages, reads, jobs);
     for (const zone of ["bench", "sofa", "nap"]) {
       const here = cats.filter((c) => c.zone === zone);
-      const html = here.map(({ id, note, sat }) => {
+      const html = here.map(({ id, note, state: doing }) => {
         const info = seatInfo(id);
-        const state = { bench: sat ? "📦" : "🛠", sofa: "✓", nap: note.split(" ")[0] }[zone];
-        return '<button type="button" class="cat' + (sat ? " sat" : "") + '" data-seat="' + esc(id) + '" style="--fur:' + info.color +
+        const state = { bench: MARKS[doing] || "🛠", sofa: "✓", nap: note.split(" ")[0] }[zone];
+        return '<button type="button" class="cat' + (doing ? " " + doing : "") + '" data-seat="' + esc(id) + '" style="--fur:' + info.color +
           '" title="Tag ' + esc(info.name) + (note ? ": " + esc(note) : "") + '">' +
           '<span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + '</span><span class="torso"></span>' +
           '<span class="state" aria-hidden="true">' + state + "</span><b>" + esc(info.name) + "</b><small>" + esc(note) + "</small></button>";
@@ -917,11 +919,13 @@
     "S-Dot":        { file: "dot",       x: 73.5, y: 47.5 },
     "S-Claude":     { file: "claw",      x: 85,   y: 39 },
   };
+  let lastReads = [];   // how far each cat has read; some cats never leave a mark, so no mark never means "not read"
+  const MARKS = { waiting: "📬", read: "👀", sat: "📦", stuck: "🆘" };
   function officeStates(messages, jobs) {
     const lastPost = new Map(), blocked = new Set();
     messages.forEach((m) => {
       const id = SEAT_ALIASES[m.sender_seat] || m.sender_seat;
-      lastPost.set(id, m.created_at);
+      if (!isReaction(m)) lastPost.set(id, m.created_at);
       if (/^\W*BLOCKED #\d+/m.test(m.body)) blocked.add(id); else if (/^\W*(TAKING|DONE) #\d+/m.test(m.body)) blocked.delete(id);
     });
     const taken = [...jobs.values()].filter((j) => j.state === "taken");
@@ -929,10 +933,14 @@
       if (id === "Scott") return { id, state: "working", job: "👑 the final call" };
       const mine = taken.filter((j) => (SEAT_ALIASES[j.by] || j.by) === id);
       if (!mine.length) return { id, state: "idle", job: "no job right now" };
-      const job = mine[mine.length - 1];
+      // Started = the cat has posted since it got the job. Until then the job is only waiting.
+      const started = mine.filter((j) => lastPost.has(id) && new Date(lastPost.get(id)) >= new Date(j.since));
+      const job = started.pop() || mine[mine.length - 1], waiting = new Date(lastPost.get(id) || 0) < new Date(job.since);
       const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
-      const sat = sitting(job);
-      return { id, state: blocked.has(id) ? "stuck" : sat ? "sat" : "working", num: job.m.id, job: (sat ? "no news " + sat + " · " : "") + (title.length > 60 ? title.slice(0, 60) + "…" : title) };
+      const readTo = (lastReads.find((x) => (SEAT_ALIASES[x.seat] || x.seat) === id) || {}).last_read_message_id || 0;
+      const age = ageText(job.since).replace(" ago", ""), sat = sitting(job), state = blocked.has(id) ? "stuck" : waiting ? (readTo >= job.m.id ? "read" : "waiting") : sat ? "sat" : "working";
+      const note = { stuck: "Needs help", waiting: "Job waiting, " + age, read: "Read the job, no word yet, " + age, sat: "No news for " + sat }[state] || "";
+      return { id, state, late: waiting && Date.now() - new Date(job.since).getTime() > (state === "read" ? 30 : 120) * 60000, note, num: job.m.id, job: (note ? note + " · " : "") + (title.length > 60 ? title.slice(0, 60) + "…" : title) };
     });
   }
   let officeLast = [];
@@ -951,15 +959,23 @@
     states.forEach(({ id, state }) => { box.querySelector('[data-seat="' + id + '"]').className = "ocat " + state; });
     const html = states.map(({ id, state, job }) => {
       const o = OFFICE[id], info = seatInfo(id);
-      const mark = state === "idle" ? '<span class="ostate zzz">💤</span>' : state === "stuck" ? '<span class="ostate huh">❓</span>' : state === "sat" ? '<span class="ostate">📦</span>' : "";
+      const mark = state === "idle" ? '<span class="ostate zzz">💤</span>' : MARKS[state] ? '<span class="ostate' + (state === "stuck" ? " huh" : "") + '">' + MARKS[state] + "</span>" : "";
       return '<button type="button" class="ospot" data-tag="' + id + '" aria-label="Tag ' + esc(info.name) + '" style="left:' + o.x + '%;top:' + o.y + '%"></button>' +
         '<div class="opin" style="left:' + o.x + '%;top:' + o.y + '%;--c:' + info.color + '"><button type="button" class="otag ' + state + '" data-tag="' + id + '" title="Tag ' + esc(info.name) + '">' + mark +
         "<b>" + esc(info.name) + "</b><small>" + esc(job) + "</small></button></div>";
     }).join("");
     $("officeList").innerHTML = states.map(({ id, state, job }) => '<li style="--c:' + seatInfo(id).color + '" data-tag="' + id + '"><b>' + esc(seatInfo(id).name) + "</b> " +
-      ({ idle: "💤 ", stuck: "❓ ", sat: "📦 " }[state] || "") + esc(job) + "</li>").join("");
+      (state === "idle" ? "💤 " : MARKS[state] ? MARKS[state] + " " : "") + esc(job) + "</li>").join("");
     const tags = $("officeTags");
     if (tags.dataset.html !== html) { tags.innerHTML = html; tags.dataset.html = html; }
+  }
+  const STEP = 150;           // posts drawn at first, and added by each "Show older posts"
+  let firstShown = null;      // the oldest post on the page
+  function showFrom(id) {     // draw older posts too, without moving the ones you are reading
+    const box = $("messages"), below = box.scrollHeight - box.scrollTop;
+    firstShown = id;
+    renderAll(lastMessages, lastReads);
+    box.scrollTop = box.scrollHeight - below;
   }
   const opened = new Set();   // long posts you opened stay open when the room refreshes
   const isLong = (text) => { const wide = matchMedia("(max-width: 700px)").matches ? 42 : 95; return text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / wide)), 0) > 7; };
@@ -972,6 +988,7 @@
     b.textContent = moreText(id); b.setAttribute("aria-expanded", open);
   }
   function goTo(id) {
+    if (id < firstShown && lastMessages.some((m) => m.id === id)) showFrom(id);
     const to = $("m" + id);
     if (!to) return;
     openPost(id, true);
@@ -1003,7 +1020,10 @@
       if (seen) (frontier[seen.id] = frontier[seen.id] || []).push(r.seat);
     });
     const reactions = findReactions(messages);
-    messages.forEach((m) => {
+    if (firstShown === null) firstShown = messages[Math.max(0, messages.length - STEP)].id;
+    const shown = messages.filter((m) => m.id >= firstShown), older = messages.length - shown.length;
+    if (older) box.innerHTML = '<button type="button" class="more older" data-older>Show older posts</button>';
+    shown.forEach((m) => {
       if (isReaction(m)) return;
       const info = seatInfo(m.sender_seat);
       const reply = m.body.match(REPLY);
@@ -1046,17 +1066,27 @@
       }
     });
     if (nearBottom) box.scrollTop = box.scrollHeight;
-    loadPhotos(messages);
+    loadPhotos(shown);
   }
 
-  // The room answers oldest first, in pages, so keep asking until it runs out.
+  // Keeps what it already has and asks only for newer posts. The first time that is everything, six pages at once.
+  let allPosts = [];
   async function allMessages() {
-    const all = [];
-    for (;;) {
-      const page = await rpc("lounge_list", { p_code: code, p_after_id: all.length ? all[all.length - 1].id : 0, p_limit: 200 });
-      if (!page || !page.length) return all;
-      all.push(...page);
-    }
+    const top = await rpc("lounge_latest_id", {}), found = new Map(allPosts.map((m) => [m.id, m])), starts = [];
+    for (let a = allPosts.length ? allPosts[allPosts.length - 1].id : 0; a < top; a += 200) starts.push(a);
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (starts.length) {
+        let after = starts.shift();
+        const end = Math.min(after + 200, top);
+        while (after < end) {
+          const page = await rpc("lounge_list", { p_code: code, p_after_id: after, p_limit: 200 });
+          if (!page || !page.length) break;
+          page.forEach((m) => found.set(m.id, m));
+          after = page[page.length - 1].id;
+        }
+      }
+    }));
+    return allPosts = [...found.values()].sort((a, b) => a.id - b.id);
   }
 
   async function fullRefresh() {
@@ -1146,6 +1176,7 @@
   $("messages").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if ("older" in b.dataset) return showFrom(lastMessages[Math.max(0, lastMessages.findIndex((m) => m.id >= firstShown) - STEP)].id);
     if (b.dataset.jump) return goTo(Number(b.dataset.jump));
     if (b.dataset.open) {
       const id = Number(b.dataset.open), open = !opened.has(id);
@@ -1241,12 +1272,15 @@
   $("officeBtn").addEventListener("click", () => { $("hubBox").close(); $("officeBox").showModal(); renderOffice(lastMessages); });
   // Tags the cat and opens its quick messages; a sleeping cat gets a wake-up line. Nothing sends until you press Send.
   function pingSeat(id) {
-    const asleep = crewStates(lastMessages, findJobs(lastMessages)).some((c) => c.id === id && c.state === "asleep");
-    tagSeat(id, asleep ? "👋 Wake-up ping: are you free? " + (id === "S-Dot" ? "(@KittyCat please ring Dot's doorbell) " : "") : "");
+    const cat = crewStates(lastMessages, findJobs(lastMessages)).find((c) => c.id === id) || {}, wake = cat.state === "asleep" || cat.state === "waiting";
+    const num = cat.num;
+    if (cat.state === "read") return tagSeat(id, "how is #" + num + " going? Working on it: post #" + num + " and one line of news. Stuck: post BLOCKED #" + num + " and what you need. ");
+    tagSeat(id, wake ? "👋 Wake-up ping: " + (cat.state === "waiting" ? "job #" + num + " is waiting for you. " : "are you free? ") + (id === "S-Dot" ? "(@KittyCat please ring Dot's doorbell) " : "") : "");
   }
   $("hubBox").addEventListener("click", (e) => {
     const ping = e.target.closest("[data-ping]"), post = e.target.closest('a[href^="#m"]');
     if (ping || post) $("hubBox").close();
+    if (post) { e.preventDefault(); goTo(Number(post.hash.slice(2))); }
     if (ping) pingSeat(ping.dataset.ping);
   });
   async function loadDone() {
@@ -1290,7 +1324,7 @@
     const lines = ["Hope everything is good! 💛", "Please read the last post and reply."];
     if (seatId !== seat) {
       lines.unshift("JOB @" + info.handle + ":");
-      if (job) lines.unshift("How is #" + job.m.id + " going? Please send news, or DONE #" + job.m.id + ".");
+      if (job) lines.unshift("How is #" + job.m.id + " going? Please post one line of news, BLOCKED #" + job.m.id + " if you are stuck, or DONE #" + job.m.id + ".");
       lines.push(kitty ? "Do you have another job for someone?" : "Can you check with @KittyCat for another job?");
       if (!claw) lines.push("Please help @Claw.");
       if (!kitty) lines.push("Please help @KittyCat.");
