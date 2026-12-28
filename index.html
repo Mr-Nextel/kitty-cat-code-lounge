@@ -429,6 +429,12 @@
   .lrow small { display: block; font-size: 13px; color: var(--muted); }
   .lrow i { display: block; height: 11px; border-radius: 6px; background: var(--panel2); overflow: hidden; } .lrow u { display: block; height: 100%; background: #7fe0a0; }
   .lrow b { text-align: right; color: var(--mention); font-variant-numeric: tabular-nums; }
+  .dday { background: var(--panel2); border-radius: 12px; margin: 8px 0; padding: 0 12px; }
+  .dday summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; } .dday summary::before { content: "▸"; width: 20px; color: var(--muted); } .dday[open] summary::before { content: "▾"; }
+  .dday summary span { margin-left: auto; color: #7fe0a0; } .dday ul { list-style: none; margin: 0; padding: 0; }
+  .dday li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.4; } .dday li div { flex: 1; min-width: 0; }
+  .dday .avatar { width: 34px; height: 34px; font-size: 18px; flex: none; } .dday time { color: var(--muted); margin-left: 4px; } .dday a { display: block; overflow-wrap: anywhere; }
+  .dday em { float: right; font-style: normal; font-size: 13px; font-weight: 700; color: var(--mention); } .dday em.yes { color: #7fe0a0; }
   .ccard { background: var(--panel2); border-radius: 12px; border-left: 5px solid #7fe0a0; padding: 12px; margin: 8px 0; }
   .ccard.help, .ccard.asleep { border-color: #ff9d8a; } .ccard.sat, .ccard.waiting, .ccard.read { border-color: var(--mention); } .ccard.free { border-color: var(--muted); }
   .ctop { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.3; } .ctop .avatar { width: 34px; height: 34px; font-size: 18px; flex: none; }
@@ -531,6 +537,8 @@
   </details>
   </section>
   <section id="pane-done" role="tabpanel" aria-labelledby="tab-done" hidden>
+    <div id="doneList"></div>
+    <h3>🎪 Wristbands so far</h3>
     <p>What the crew has finished, and how fast. Counted from the live Wristbands app's own files, never from memory.</p>
     <div id="doneBody"><p>Loading…</p></div>
   </section>
@@ -654,7 +662,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.8 — crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.9 — who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -927,10 +935,37 @@
     }).join("");
     if ($("crewCards").dataset.html !== html) { $("crewCards").innerHTML = html; $("crewCards").dataset.html = html; }
   }
+  // The Done tab: every job marked DONE, by the Pacific day it was finished, newest first.
+  function renderDoneList(messages, jobs) {
+    const day = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+    const back = (n) => { const d = new Date(day(Date.now()) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+    const today = back(0), yesterday = back(1), week = back(6), days = new Map();
+    const done = [...jobs.values()].filter((j) => j.state === "done" || j.state === "verified").sort((a, b) => new Date(b.since) - new Date(a.since));
+    done.forEach((j) => { const d = day(j.since); days.set(d, [...(days.get(d) || []), j]); });
+    const count = (d) => (days.get(d) || []).length;
+    const row = (j) => {
+      const info = seatInfo(j.by), text = j.text.replace(REPLY, "").trim(), checked = j.state === "verified" || j.checked;
+      return '<li><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span><div><b>" + esc(info.name) + "</b> <time>" +
+        new Date(j.since).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }) + "</time>" +
+        (checked ? '<em class="yes">✔ Checked</em>' : day(j.since) >= yesterday ? "<em>Needs a check</em>" : "") +
+        '<a href="#m' + j.m.id + '">#' + j.m.id + " " + esc(text.length > 90 ? text.slice(0, 90) + "…" : text) + "</a></div></li>";
+    };
+    const name = (d) => (d === today ? "Today, " : d === yesterday ? "Yesterday, " : "") + new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+    const block = (d) => '<details class="dday"' + (d === today ? " open" : "") + ' data-day="' + d + '"><summary>' + name(d) + "<span>" + count(d) + " done</span></summary>" +
+      (count(d) ? "<ul>" + days.get(d).map(row).join("") + "</ul>" : "<p>Nothing marked done yet today.</p>") + "</details>";
+    const html = '<div class="lbig"><div><b>' + count(today) + "</b>done today</div><div><b>" + count(yesterday) + "</b>done yesterday</div><div><b>" + done.filter((j) => day(j.since) >= week).length + "</b>in the last 7 days</div></div>" +
+      [...new Set([today, ...days.keys()])].map(block).join("") + "<p>A job shows here when its cat posts <b>DONE #number</b>. Times are Pacific.</p>";
+    const box = $("doneList");
+    if (box.dataset.html === html) return;
+    const open = new Map([...box.querySelectorAll("details")].map((d) => [d.dataset.day, d.open]));   // keep what the reader opened
+    box.innerHTML = html; box.dataset.html = html;
+    box.querySelectorAll("details").forEach((d) => { if (open.has(d.dataset.day)) d.open = open.get(d.dataset.day); });
+  }
   function renderScene(messages, reads) {
     lastReads = reads || lastReads;
     const jobs = findJobs(messages);
     renderCrew(messages, jobs);
+    renderDoneList(messages, jobs);
     renderGlance(messages, jobs);
     const cats = seatCats(messages, reads, jobs);
     for (const zone of ["bench", "sofa", "nap"]) {
