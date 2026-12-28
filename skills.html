@@ -24,7 +24,7 @@
   .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .name { font-size:17px; font-weight:700; }
   .state { flex:none; font-size:12.5px; font-weight:700; color:var(--muted); }
-  .Ready { color:var(--ok); } .Waiting, .Being { color:var(--wait); }
+  .Ready, .Updated { color:var(--ok); } .Waiting, .Being { color:var(--wait); }
   .what { margin:4px 0 10px; font-size:15px; }
   .foot { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; color:var(--muted); min-height:36px; }
   .open { background:var(--accent); color:#17141f; font-weight:700; border-radius:9px; padding:7px 13px; }
@@ -34,6 +34,20 @@
   .text li { margin:7px 0; } .text ol, .text ul { padding-left:22px; margin:6px 0; }
   .text h3 { font-size:15px; margin:16px 0 4px; color:var(--accent); } .stop { color:var(--wait); font-size:14px; }
   .end { margin:30px 0 10px; color:var(--muted); font-size:14px; }
+  #wait { margin-top:22px; }
+  .whead { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; margin:0 0 4px; } .num { background:#ff5d5d; color:#fff; border-radius:99px; min-width:26px; height:26px; display:grid; place-items:center; font-size:15px; padding:0 7px; }
+  .up { background:var(--card); border:2px solid var(--wait); border-radius:12px; margin:12px 0; } .up > summary { list-style:none; cursor:pointer; padding:14px; } .up > summary::-webkit-details-marker { display:none; }
+  .tag { flex:none; font-size:12.5px; font-weight:700; border-radius:99px; padding:3px 10px; background:var(--wait); color:#17141f; } .tag.new { background:var(--ok); }
+  .in { border-top:1px solid var(--line); padding:14px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; } .cols > * { min-width:0; } .ch { font-weight:700; padding:6px 0; }
+  .c { padding:8px 12px; font-size:15px; border-radius:8px; margin:4px 0; overflow-wrap:anywhere; } .c.o { background:#43212b; } .c.n { background:#1d3d2a; } .c.none { background:none; border:1px dashed var(--line); color:var(--muted); }
+  .c del { background:#8d3345; text-decoration:line-through; border-radius:3px; padding:0 2px; } .c ins { background:#2f7d4b; text-decoration:none; font-weight:700; border-radius:3px; padding:0 2px; } .lab { display:none; font-size:12.5px; font-weight:700; color:var(--muted); }
+  .same { grid-column:1/-1; margin:6px 0; } .same summary { cursor:pointer; color:var(--muted); font-size:14px; padding:8px 0; } .same .cols div { font-size:14px; color:var(--muted); padding:4px 12px; }
+  .yes { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; } .yes button { min-height:48px; padding:0 20px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer; border:2px solid var(--line); background:none; color:var(--text); } .yes .go { background:var(--ok); color:#17141f; border-color:var(--ok); }
+  .note { font-size:14px; color:var(--muted); margin:10px 0 0; }
+  @media (max-width:700px) { .cols { grid-template-columns:1fr; } .ch { display:none; } .lab { display:block; } .c.none { display:none; } .c.n { margin-bottom:14px; } .same .cols div:nth-child(even) { display:none; } .yes button { flex:1 1 100%; } }
+  .ask { width:100%; margin-top:12px; } .ask textarea { width:100%; min-height:90px; background:var(--bg); color:var(--text); border:2px solid var(--accent); border-radius:10px; padding:10px; font:inherit; }
+  .yes button:disabled { opacity:.5; } .err { color:#ff9d8a; font-weight:700; } .back { min-height:44px; margin:12px 0 0; padding:0 16px; background:none; color:var(--text); border:2px solid var(--line); border-radius:10px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -41,8 +55,10 @@
 <h1>🧰 Skills Board</h1>
 <p class="sum" id="sum"></p>
 <div class="safe"><b>Safety first, on every skill.</b> A skill is a recipe, not an order, and never El Gato's approval. If a step touches deleting, spending, going live, codes, keys, access, outsiders or anything private, stop and ask El Gato. If a skill and his rules disagree, his rules win: say so in the room so it gets fixed.</div>
+<section id="wait"></section>
 <main id="board"></main>
 <p class="end">Something wrong or out of date? Say so in the room and tag @Claw. <a href="skillsets.html">Older list: each cat's tools (Dec 16)</a></p>
+<script src="skill-updates.js"></script>
 <script>
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
@@ -69,17 +85,137 @@ function card(s) {
   foot.append(el("span", "", "From " + s.owner)); if (s.text) foot.append(el("span", "open"));
   head.append(top, el("p", "what", s.what), foot); c.append(head);
   if (s.text) c.append(recipe(s.text));
+  if (s.text && me === "Scott" && s.book && s.book.before !== null && (s.book.before || s.base)) {
+    const b = el("button", "back", "↩ Go back to the version before this one"), err = el("p", "err"); b.type = "button";
+    b.onclick = () => say([b], err, "SKILL APPROVED: " + s.book.name + " #" + s.book.before + "\nBack to the version before.");
+    c.lastChild.append(b, err);
+  }
   return c;
 }
 
-fetch("skills.json", { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(all => {
-  const real = all.filter(s => s.state !== "Idea"), n = w => real.filter(s => s.state.startsWith(w)).length;
-  document.getElementById("sum").textContent = [[real.length, "skills"], [n("Ready"), "ready"], [n("Being"), "being merged"], [n("Waiting"), "waiting for text"], [all.length - real.length, "coming next"]].filter(x => x[0]).map(x => x.join(" ")).join(" · ");
-  for (const g of new Set(all.map(s => s.group))) {
-    const grid = el("div", "grid"); grid.append(...all.filter(s => s.group === g).map(card));
-    document.getElementById("board").append(el("h2", "", g), grid);
+// Which lines stayed, went or came (longest common run), for lines first and then for words inside a changed line.
+function diff(a, b) {
+  const t = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0)), out = [];
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { out.push(["=", a[i++]]); j++; }
+    else if (j >= b.length || (i < a.length && t[i + 1][j] >= t[i][j + 1])) out.push(["-", a[i++]]);
+    else out.push(["+", b[j++]]);
   }
-}).catch(() => { document.getElementById("sum").textContent = "The skills didn't load. Try again in a minute."; });
+  return out;
+}
+const clean = l => l.replace(/^(## |- |\d+\. |\s+- )/, "");
+function cell(kind, words, only) {
+  const c = el("div", "c " + (kind === "-" ? "o" : "n")); c.append(el("span", "lab", only ? (kind === "-" ? "TAKEN OUT" : "ADDED") : kind === "-" ? "NOW" : "NEW"));
+  for (const [k, w] of words) if (k === "=" || k === kind) c.append(k === "=" || only ? w : el(k === "-" ? "del" : "ins", "", w));
+  return c;
+}
+function sides(before, after) {
+  const box = el("div", "cols"), lines = t => t.split("\n").filter(l => l.trim()), d = diff(lines(before), lines(after));
+  box.append(el("div", "ch", "Now"), el("div", "ch", "New"));
+  for (let i = 0; i < d.length;) {
+    const take = f => { const r = []; while (i < d.length && f(d[i][0])) r.push(d[i++]); return r; };
+    const same = take(k => k === "=");
+    if (same.length) { const s = el("details", "same"), g = el("div", "cols"); s.append(el("summary", "", same.length + "" + (same.length > 1 ? " lines stay" : " line stays") + " the same")); same.forEach(x => g.append(el("div", "", clean(x[1])), el("div", "", clean(x[1])))); s.append(g); box.append(s); }
+    const chg = take(k => k !== "="), was = chg.filter(x => x[0] === "-").map(x => clean(x[1])), now = chg.filter(x => x[0] === "+").map(x => clean(x[1]));
+    while (was.length || now.length) {
+      const o = was.shift(), n = now.shift(), w = o && n ? diff(o.split(/(?<=\s)/), n.split(/(?<=\s)/)) : null;
+      box.append(o ? cell("-", w || [["-", o]], !w) : el("div", "c none", "Not there now"), n ? cell("+", w || [["+", n]], !w) : el("div", "c none", "Taken out"));
+    }
+  }
+  return box;
+}
+const SUPABASE_URL = "https://xbdwxrfdlowqvqxyktqh.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_d7TflTCKrmQ5oJn7Alx4mw_xlq2tPxk";
+const NAMES = { "Scott": "El Gato", "Kitty Cat": "Kitty Cat", "S-Claude": "Claw", "S-ChatGPT": "Felix the Cat", "S-Gemini": "Gem", "S-Dot": "Dot Warner", "S-Duet": "Echo", "S-Duet-Room2": "Echo" };
+const nameOf = seat => NAMES[seat] || seat, day = t => new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const code = localStorage.getItem("kcl_invite_code");
+let me = null, base = [], posts = [], last = SKILL_START;
+
+async function rpc(fn, args) {
+  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "apikey": PUBLISHABLE_KEY, "Authorization": "Bearer " + PUBLISHABLE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error(r.status);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+// Only what is new since last time: the room already kept the skill posts on this device.
+async function catchUp() {
+  for (;;) {
+    const page = await rpc("lounge_list", { p_code: code, p_after_id: last, p_limit: 200 }) || [];
+    if (!page.length) break;
+    posts.push(...page.filter(isSkillPost)); last = page[page.length - 1].id;
+    if (page.length < 200) break;
+  }
+  localStorage.setItem(SKILL_STASH, JSON.stringify({ last, posts }));
+}
+// Every decision is one post in the room, from El Gato's own seat.
+async function say(buttons, err, body) {
+  buttons.forEach(b => { b.disabled = true; }); err.textContent = "";
+  try { await rpc("lounge_post", { p_code: code, p_body: body }); }
+  catch (e) { err.textContent = "That didn't save. Please try again."; buttons.forEach(b => { b.disabled = false; }); return; }
+  try { await catchUp(); show(); } catch (e) { location.reload(); }
+}
+
+function waitCard(u, i) {
+  const c = el("details", "up"), head = el("summary"), top = el("div", "top"), foot = el("div", "foot"), body = el("div", "in"), fresh = !u.old;
+  c.open = i === 0; c.dataset.name = u.name;
+  top.append(el("span", "name", u.name), el("span", "tag " + (fresh ? "new" : "edit"), fresh ? "New skill" : "Changed"));
+  foot.append(el("span", "", "From " + nameOf(u.v.by) + " · " + day(u.v.at)), el("span", "open"));
+  head.append(top, el("p", "what", u.v.why || u.v.what || (fresh ? "A skill the board doesn't have yet." : "New text for this skill.")), foot);
+  body.append(fresh ? recipe(u.v.text) : sides(u.old, u.v.text));
+  if (me === "Scott") {
+    const yes = el("div", "yes"), go = el("button", "go", fresh ? "✔ Approve this skill" : "✔ Approve the new version"), ask = el("button", "", "✏️ Ask for a change"), no = el("button", "", fresh ? "✖ No thanks" : "✖ Keep it as it is"), err = el("p", "err"), all = [go, ask, no];
+    const tail = u.name + " #" + u.v.id, tag = "\n@" + nameOf(u.v.by) + " ";
+    all.forEach(b => { b.type = "button"; }); yes.append(...all);
+    go.onclick = () => say(all, err, "SKILL APPROVED: " + tail + tag + "approved. It is on the skills board now.");
+    no.onclick = () => say(all, err, "SKILL KEPT: " + tail + tag + (fresh ? "not adding this one." : "keeping the old version."));
+    ask.onclick = () => {
+      if (body.querySelector(".ask")) return;
+      const box = el("div", "ask"), words = el("textarea"), send = el("button", "back", "Send to " + nameOf(u.v.by));
+      words.placeholder = "What should change?"; words.setAttribute("aria-label", "What should change?"); words.maxLength = 1500; send.type = "button";
+      send.onclick = () => { if (words.value.trim()) say([...all, send], err, "SKILL CHANGE: " + tail + tag + words.value.trim()); else words.focus(); };
+      box.append(words, send); yes.after(box); words.focus();
+    };
+    body.append(yes, err, el("p", "note", "Only you see these buttons. You can go back to the old version any time."));
+  } else body.append(el("p", "note", "Only El Gato can approve this."));
+  c.append(head, body); return c;
+}
+
+function show() {
+  const book = skillBook(posts), all = base.map(s => ({ ...s, base: true })), wait = [], notes = [];
+  for (const [key, s] of book) {
+    let on = all.find(x => x.name.toLowerCase() === key && x.text);
+    if (on) s.name = on.name; else if (s.name === s.name.toUpperCase()) s.name = s.name[0] + s.name.slice(1).toLowerCase().replace(/\bdjs?\b/g, w => "DJ" + w.slice(2));
+    const v = s.versions.find(x => x.id === s.current), w = skillWaiting(s);
+    if (v && !on) all.push(on = { group: "Added by the crew", name: s.name, owner: nameOf(v.by), state: "Ready", what: v.what || v.why || v.text.split("\n").find(l => l && !/^#|^- |^SAFETY/.test(l)) || "" });
+    if (v) Object.assign(on, { text: v.text, state: "Updated " + day(s.since).split(",")[0], what: v.what || on.what });
+    if (on) on.book = s;
+    if (w) wait.push({ name: s.name, v: w, old: on ? on.text : "" });
+    if (s.asked && !w) notes.push(s.name + ": El Gato asked for a change. Waiting for the new text.");
+    if (s.missing) notes.push(s.name + ": only " + s.missing.got + " of " + s.missing.of + " parts are in the room, so it can't be shown yet.");
+  }
+  const box = document.getElementById("wait"), board = document.getElementById("board"); box.textContent = board.textContent = "";
+  if (wait.length) {
+    const h = el("h2", "whead", me === "Scott" ? "🔔 Waiting for your yes " : "🔔 Waiting for El Gato "); h.append(el("span", "num", String(wait.length)));
+    box.append(h, el("p", "sum", "Nothing below is in use yet. The crew keeps using the old version until " + (me === "Scott" ? "you approve." : "El Gato approves.")), ...wait.map(waitCard));
+  }
+  notes.forEach(t => box.append(el("p", "note", t)));
+  if (!me) box.append(el("p", "note", code ? "The newest changes didn't load, so a skill below may be an older version. Try again in a minute." : "You see the first version of each skill. Sign in to the room on this device to see the newest."));
+  const real = all.filter(s => s.state !== "Idea"), n = w => real.filter(s => s.state.startsWith(w)).length;
+  document.getElementById("sum").textContent = [[real.length, "skills"], [n("Ready") + n("Updated"), "ready"], [n("Being"), "being merged"], [n("Waiting"), "waiting for text"], [all.length - real.length, "coming next"]].filter(x => x[0]).map(x => x.join(" ")).join(" · ");
+  const groups = [...new Set(all.map(s => s.group))].sort((a, b) => (a === "Coming next") - (b === "Coming next"));
+  for (const g of groups) { const grid = el("div", "grid"); grid.append(...all.filter(s => s.group === g).map(card)); board.append(el("h2", "", g), grid); }
+}
+
+(async () => {
+  try { const r = await fetch("skills.json", { cache: "no-store" }); if (!r.ok) throw r.status; base = await r.json(); }
+  catch (e) { document.getElementById("sum").textContent = "The skills didn't load. Try again in a minute."; return; }
+  if (!code) localStorage.removeItem(SKILL_STASH);
+  else try {
+    const kept = JSON.parse(localStorage.getItem(SKILL_STASH) || "null"); if (kept) ({ last, posts } = kept);
+    const [who] = await Promise.all([rpc("lounge_whoami", { p_code: code }), catchUp()]); me = who.seat;
+  } catch (e) { me = null; }
+  show();
+})();
 </script>
 </body>
 </html>

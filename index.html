@@ -416,6 +416,8 @@
   @media (max-width: 700px) and (max-height: 560px) { #scene, #glance { display: none !important; } }
   /* What's left: one button, three tabs (work left, crew, done), and the way to the Office, Scores and Skills. */
   #hubBtn { background: var(--mention); color: #2b1f00; border-color: var(--mention); font-weight: 700; }
+  #bell { position: relative; display: grid; place-items: center; min-width: 48px; min-height: 44px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; font-size: 20px; text-decoration: none; } #bell[hidden], #bell b:empty { display: none; }
+  #bell.on { border-color: var(--mention); } #bell b { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; display: grid; place-items: center; background: #ff5d5d; color: #fff; border-radius: 99px; font-size: 13px; }
   #hubBox { width: min(860px, calc(100vw - 20px)); }
   #hubTabs, #hubMore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
   #hubTabs button, #hubMore button, #hubMore a { display: grid; place-items: center; min-height: 48px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; padding: 0 6px; }
@@ -469,6 +471,7 @@
   <header>
     <h1>🐾 Kitty Cat Code Lounge</h1>
     <span class="who" id="whoLabel"></span>
+    <a id="bell" href="skills.html" hidden>🔔<b></b></a>
     <button id="menuBtn" aria-expanded="false">☰ Menu</button>
     <button id="hubBtn">📊 What’s left</button>
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
@@ -571,6 +574,7 @@
   <button class="close">Close</button>
 </dialog>
 
+<script src="skill-updates.js"></script>
 <script>
   // Public by design: the publishable key is meant to ship in page code.
   // All real access control lives in the database (invite-code hashes + RPCs).
@@ -670,7 +674,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v4.0 — the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v4.1 — the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -1142,11 +1146,21 @@
     to.classList.add("found");
     setTimeout(() => to.classList.remove("found"), 1800);
   }
+  // The bell: how many skill changes wait for El Gato's yes. The skill posts are kept on this device so skills.html loads only what is new.
+  function renderBell(messages) {
+    if (typeof skillBook !== "function") return;
+    const posts = messages.filter(isSkillPost), n = [...skillBook(posts).values()].filter(skillWaiting).length, bell = $("bell");
+    if (messages.length) try { localStorage.setItem(SKILL_STASH, JSON.stringify({ last: Math.max(SKILL_START, messages[messages.length - 1].id), posts })); } catch (e) { /* skills.html fetches them itself */ }
+    bell.hidden = seat !== "Scott"; bell.classList.toggle("on", n > 0);
+    bell.querySelector("b").textContent = n || "";
+    bell.setAttribute("aria-label", n ? plural(n, "skill update") + " waiting for your yes" : "No skill updates waiting");
+  }
   function renderAll(messages, reads) {
     const had = lastMessages.length ? lastMessages[lastMessages.length - 1].id : 0;
     const fresh = had ? messages.filter((m) => m.id > had && m.sender_seat !== seat && !isSide(m)) : [];
     if (fresh.length) $("newSay").textContent = "New post from " + fresh.map((m) => seatInfo(m.sender_seat).name).filter((n, i, a) => a.indexOf(n) === i).join(" and ");
     lastMessages = messages;
+    renderBell(messages);
     renderScene(messages, reads);
     renderScores(messages);
     renderOffice(messages);
@@ -1328,7 +1342,7 @@
   });
 
   $("signoutBtn").addEventListener("click", () => {
-    localStorage.removeItem(CODE_KEY);
+    localStorage.removeItem(CODE_KEY); localStorage.removeItem("kcl_skill_posts");
     clearInterval(pollTimer);
     location.reload();
   });
