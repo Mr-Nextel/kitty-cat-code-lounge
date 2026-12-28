@@ -437,6 +437,10 @@
   .dday li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.4; } .dday li div { flex: 1; min-width: 0; }
   .dday .avatar { width: 34px; height: 34px; font-size: 18px; flex: none; } .dday time { color: var(--muted); margin-left: 4px; } .dday a { display: block; overflow-wrap: anywhere; }
   .dday em { float: right; font-style: normal; font-size: 13px; font-weight: 700; color: var(--mention); } .dday em.yes { color: #7fe0a0; }
+  .dday small { display: block; font-size: 13px; color: var(--muted); } .sign { margin: 5px 0 0; color: var(--mention); } .sign.yes { color: #7fe0a0; }
+  .dday .more5 summary { color: var(--accent); border-top: 1px solid var(--border); }
+  .res { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--panel); color: var(--muted); }
+  .res.ok { background: #1f4d35; color: #a5f0c0; } .res.mid { background: #55431a; color: var(--mention); } .res.bad { background: #5a2620; color: #ffb3a5; }
   #hubTabs { grid-template-columns: repeat(4, 1fr); } @media (max-width: 700px) { #hubTabs { grid-template-columns: 1fr 1fr; } }
   .jcat { display: grid; grid-template-columns: 34px 100px 1fr 60px; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 8px; background: none; color: var(--text); border: 0; border-bottom: 1px solid var(--border); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
   .jcat[aria-pressed=true] { background: var(--panel2); outline: 2px solid var(--mention); border-radius: 10px; } .jcat .avatar { width: 34px; height: 34px; font-size: 18px; }
@@ -674,7 +678,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v4.2 — a second cat checks skill changes before the bell, the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v4.3 — who signed off each check, a second cat checks skill changes before the bell, the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -729,7 +733,7 @@
         if (job.by === who) {
           job.news = m.created_at;
           if (hit[1] && job.state === "taken") { job.state = "done"; job.since = m.created_at; }
-        } else if (job.state === "done" && /\b(PASS|checked|received|cleared|confirmed|answered)\b/i.test(line)) job.checked = true;   // somebody has answered it
+        } else if (job.state === "done" && /\b(PASS|checked|received|cleared|confirmed|answered)\b/i.test(line) && !/\bPASS WITH\b/i.test(line)) job.checked = true;   // somebody has answered it
       }
     });
     return jobs;
@@ -979,7 +983,7 @@
             if (hit[1] === "TAKEN") { if (j.state === "open") j.who = j.took = who; }
             else if (hit[1] === "REOPEN") j.state = "open";
             else if (hit[1] === "DONE") { if (j.state === "open") Object.assign(j, { state: "done", who: j.who || who, by: j.who || who, m, since: m.created_at }); }
-            else if (j.state === "done" && who !== j.who) j.state = "verified";
+            else if (j.state === "done" && who !== j.who) { j.state = "verified"; j.checker = who; }
           }
         }
       }
@@ -1006,26 +1010,73 @@
       }).join("") + "<p>It ticks by itself. A cat posts <b>TAKEN J31</b> to claim a job and <b>DONE J31</b> when it is finished.</p>";
     if ($("pane-jobs").dataset.html !== html) { $("pane-jobs").innerHTML = html; $("pane-jobs").dataset.html = html; }
   }
+  // Checks: posts that start with CHECK, SECOND CHECK, RE-CHECK or TASTE PASS (after any @names), or that carry their own
+  // line "Signed off: Name". Only that line is a signature, and it doesn't count from the cat who posted the piece or did the job. The most careful result wins.
+  const CHECK_HEAD = /^(?:\W*@(?:Kitty Cat|Dot Warner|Felix the Cat|El Gato|\w+))*\W*(?:DOT )?(?:SECOND CHECK|RE-CHECK|CHECK|TASTE PASS)\b(?!-)[\s,|:]*/u;
+  const RESULTS = [[/\bTRASH\b/, "bad", "↩ TRASH, goes back to be fixed"], [/\bHOLD\b/, "bad", "✋ HOLD"], [/\bPASS WITH\b/i, "mid", "⚠ PASS, fixes needed first"], [/\bFIX\b/, "mid", "⚠ FIX"], [/\bKEEP\b/, "ok", "✔ KEEP"], [/\bPASS\b/, "ok", "✔ PASS"]];
+  function findChecks(messages, jobs, bigJobs) {
+    const wrote = new Map(messages.map((m) => [m.id, seatOf(m.sender_seat)])), checks = [];
+    messages.forEach((m) => {
+      if (isSide(m) || /^(?:\W*@(?:Kitty Cat|Dot Warner|Felix the Cat|El Gato|\w+))*\W*SKILL\b/u.test(m.body)) return;
+      const line = m.body.match(/^\W*Signed off:\W*(.+)$/im), said = line ? line[1].toLowerCase() : "";
+      const signer = (JOB_NAMES.find(([n]) => said.startsWith(n) && !/\w/.test(said[n.length] || "")) || [])[1] || null;
+      const first = m.body.trim().split("\n")[0];
+      if (!signer && !CHECK_HEAD.test(first)) return;
+      const by = seatOf(m.sender_seat), who = signer || by;
+      const words = [...m.body.matchAll(/\b(?:VERDICTS?|RATING|RATED):\s*([^.\n]{1,80})/gi)].map((x) => x[1]).join(" / ") || first;
+      const [, tone, word] = RESULTS.find(([re]) => re.test(words)) || [null, "", "No result given"];
+      const fixes = tone === "mid" && words.match(/PASS WITH[^(/]*\((\d+)\)/i);
+      const title = first.replace(CHECK_HEAD, "").split(/[\s.,]*\b(?:verdicts?|rating):/i)[0].replace(/^in format, from .+?'s own seat\.\s*/i, "")
+        .replace(new RegExp("^" + seatInfo(by).name + "\\b[\\s,|:]*"), "").replace(/^on /i, "").split(/\.\s+(?=[A-Z])/)[0].trim() || first;
+      const named = title.split(/\bagainst\b/i)[0], refs = [...named.matchAll(/#(\d+)/g)].map((x) => Number(x[1])), js = [...named.matchAll(/\bJ(\d+)\b/g)].map((x) => Number(x[1])), job = refs.length ? jobs.get(refs[0]) : bigJobs.find((j) => j.n === js[0]), author = (job ? seatOf(job.by || job.who) : wrote.get(refs[0])) || null;   // a job belongs to the cat who does it, not the one who handed it out
+      checks.push({ m, by, who, signer, author, job, own: !!signer && signer === author, tone, title, refs, js,
+        word: fixes ? "⚠ PASS, " + (fixes[1] === "1" ? "1 fix" : fixes[1] + " fixes") + " needed first" : word });
+    });
+    return checks;
+  }
+  // A finished job carries the newest check that names it. Finished again after that: it needs a new one.
+  function signJobs(jobs, checks) {
+    for (const j of jobs) {
+      if (j.state !== "done" && j.state !== "verified") continue;
+      j.sign = checks.filter((c) => c.who !== seatOf(j.by) && c.m.created_at > j.since && (j.n ? c.js.includes(j.n) : c.refs.includes(j.m.id))).pop();
+      if (j.sign) j.checked = !!j.sign.signer && j.sign.tone === "ok";
+    }
+  }
   // The Done tab: every job marked DONE, by the Pacific day it was finished, newest first.
-  function renderDoneList(messages, jobs) {
+  function renderDoneList(messages, jobs, checks) {
     const day = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
     const back = (n) => { const d = new Date(day(Date.now()) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
     const today = back(0), yesterday = back(1), week = back(6), days = new Map();
     const done = [...jobs.values()].filter((j) => j.state === "done" || j.state === "verified").sort((a, b) => new Date(b.since) - new Date(a.since));
     done.forEach((j) => { const d = day(j.since); days.set(d, [...(days.get(d) || []), j]); });
     const count = (d) => (days.get(d) || []).length;
+    const clock = (t) => new Date(t).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+    const result = (c) => '<span class="res ' + c.tone + '">' + c.word + "</span>";
+    const signLine = (c) => c.signer ? '<p class="sign yes">✍ Signed off: <b>' + esc(seatInfo(c.signer).name) + "</b>" + (c.signer !== c.by ? " (posted by " + esc(seatInfo(c.by).name) + ")" : "") + "</p>" : '<p class="sign">✍ Not signed yet</p>';
     const row = (j) => {
-      const info = seatInfo(j.by), text = j.text.replace(REPLY, "").trim(), checked = j.state === "verified" || j.checked;
+      const info = seatInfo(j.by), text = j.text.replace(REPLY, "").trim(), checked = !j.sign && (j.state === "verified" || j.checked);
+      const under = j.sign ? signLine(j.sign) + (j.sign.signer && j.sign.tone === "ok" ? "" : result(j.sign)) : j.state === "verified" && j.checker ? '<p class="sign yes">✔ Checked by <b>' + esc(seatInfo(j.checker).name) + "</b></p>" : checked ? '<p class="sign">✔ Checked, not signed</p>' : "";
       return '<li><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span><div><b>" + esc(info.name) + "</b> <time>" +
-        new Date(j.since).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }) + "</time>" +
-        (checked ? '<em class="yes">✔ Checked</em>' : day(j.since) >= yesterday ? "<em>Needs a check</em>" : "") +
-        '<a href="#m' + j.m.id + '">' + (j.n ? "J" + j.n : "#" + j.m.id) + " " + esc(text.length > 90 ? text.slice(0, 90) + "…" : text) + "</a></div></li>";
+        clock(j.since) + "</time>" +
+        (!under && day(j.since) >= yesterday ? "<em>Needs a check</em>" : "") +
+        '<a href="#m' + j.m.id + '">' + (j.n ? "J" + j.n : "#" + j.m.id) + " " + esc(text.length > 90 ? text.slice(0, 90) + "…" : text) + "</a>" + under + "</div></li>";
     };
+    const checkRow = (c) => {
+      const info = seatInfo(c.who);
+      return '<li><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span><div><b>" + esc(info.name) + "</b> checked <time>" + clock(c.m.created_at) + "</time>" +
+        '<a href="#m' + c.m.id + '">#' + c.m.id + " " + esc(c.title.length > 90 ? c.title.slice(0, 90) + "…" : c.title) + "</a>" + (c.author ? "<small>" + (c.refs.length ? "#" + c.refs[0] : "J" + c.js[0]) + (c.job ? " is a job for " : " was posted by ") + esc(seatInfo(c.author).name) + "</small>" : "") +
+        (c.own ? '<span class="res bad">✋ Signed by the cat who ' + (c.job ? "did" : "posted") + ' it, does not count</span>' : result(c) + signLine(c)) + "</div></li>";
+    };
+    const rows = (li, key) => "<ul>" + li.slice(0, 5).join("") + "</ul>" + (li.length > 5 ? '<details class="more5" data-day="' + key + '-more"><summary>Show ' + (li.length - 5) + " more</summary><ul>" + li.slice(5).join("") + "</ul></details>" : "");
+    const checkBlock = (key, title, list, open) => !list.length && !open ? "" : '<details class="dday"' + (open ? " open" : "") + ' data-day="' + key + '"><summary>' + title + "<span>" + list.length + (list.length === 1 ? " check" : " checks") + "</span></summary>" +
+      (list.length ? rows([...list].reverse().map(checkRow), key) : "<p>No checks yet today.</p>") + "</details>";
     const name = (d) => (d === today ? "Today, " : d === yesterday ? "Yesterday, " : "") + new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
     const block = (d) => '<details class="dday"' + (d === today ? " open" : "") + ' data-day="' + d + '"><summary>' + name(d) + "<span>" + count(d) + " done</span></summary>" +
       (count(d) ? "<ul>" + days.get(d).map(row).join("") + "</ul>" : "<p>Nothing marked done yet today.</p>") + "</details>";
     const html = '<div class="lbig"><div><b>' + count(today) + "</b>done today</div><div><b>" + count(yesterday) + "</b>done yesterday</div><div><b>" + done.filter((j) => day(j.since) >= week).length + "</b>in the last 7 days</div></div>" +
-      [...new Set([today, ...days.keys()])].map(block).join("") + "<p>A job shows here when its cat posts <b>DONE #number</b>. Times are Pacific.</p>";
+      checkBlock("checks", "🔎 Checks today", checks.filter((c) => day(c.m.created_at) === today), true) +
+      checkBlock("checks-old", "🔎 Earlier checks, last 7 days", checks.filter((c) => day(c.m.created_at) < today && day(c.m.created_at) >= week), false) +
+      [...new Set([today, ...days.keys()])].map(block).join("") + "<p>A check needs its own line, <b>Signed off: Name</b>. A job shows here when its cat posts <b>DONE #number</b>. Times are Pacific.</p>";
     const box = $("doneList");
     if (box.dataset.html === html) return;
     const open = new Map([...box.querySelectorAll("details")].map((d) => [d.dataset.day, d.open]));   // keep what the reader opened
@@ -1034,11 +1085,11 @@
   }
   function renderScene(messages, reads) {
     lastReads = reads || lastReads;
-    const jobs = findJobs(messages);
+    const jobs = findJobs(messages), big = bigList(messages), checks = findChecks(messages, jobs, big.jobs);
+    signJobs([...jobs.values(), ...big.jobs], checks);
     renderCrew(messages, jobs);
-    const big = bigList(messages);
     renderJobs(big);
-    renderDoneList(messages, new Map([...jobs, ...big.jobs.filter((j) => j.m).map((j) => ["J" + j.n, j])]));
+    renderDoneList(messages, new Map([...jobs, ...big.jobs.filter((j) => j.m).map((j) => ["J" + j.n, j])]), checks);
     renderGlance(messages, jobs);
     const cats = seatCats(messages, reads, jobs);
     for (const zone of ["bench", "sofa", "nap"]) {
