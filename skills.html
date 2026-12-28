@@ -38,6 +38,9 @@
   .whead { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; margin:0 0 4px; } .num { background:#ff5d5d; color:#fff; border-radius:99px; min-width:26px; height:26px; display:grid; place-items:center; font-size:15px; padding:0 7px; }
   .up { background:var(--card); border:2px solid var(--wait); border-radius:12px; margin:12px 0; } .up > summary { list-style:none; cursor:pointer; padding:14px; } .up > summary::-webkit-details-marker { display:none; }
   .tag { flex:none; font-size:12.5px; font-weight:700; border-radius:99px; padding:3px 10px; background:var(--wait); color:#17141f; } .tag.new { background:var(--ok); }
+  #wait .note + .whead, #wait .up + .whead { margin-top:28px; } .up.hold { border-color:var(--line); } .tag.SMELLS { background:#ff8f7a; } .tag.NOT, .tag.NO { background:none; color:var(--wait); box-shadow:inset 0 0 0 1.5px var(--wait); } .tag.SOUND { background:var(--ok); }
+  .sumup { margin:0 0 10px; padding:0; list-style:none; font-size:15px; } .sumup li { margin:3px 0; overflow-wrap:anywhere; } .sumup b { color:var(--accent); }
+  .rated { margin:0 0 8px; font-size:15px; overflow-wrap:anywhere; } .tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
   .in { border-top:1px solid var(--line); padding:14px; }
   .cols { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; } .cols > * { min-width:0; } .ch { font-weight:700; padding:6px 0; }
   .c { padding:8px 12px; font-size:15px; border-radius:8px; margin:4px 0; overflow-wrap:anywhere; } .c.o { background:#43212b; } .c.n { background:#1d3d2a; } .c.none { background:none; border:1px dashed var(--line); color:var(--muted); }
@@ -155,15 +158,22 @@ async function say(buttons, err, body) {
   try { await catchUp(); show(); } catch (e) { location.reload(); }
 }
 
+const STANDS = { "SOUND": "✔ Sound", "CHECK FIRST": "⚠ Check first", "SMELLS OFF": "✋ Smells off", "NOT READ": "Not checked yet", "NO SUMMARY": "No summary yet" };
 function waitCard(u, i) {
-  const c = el("details", "up"), head = el("summary"), top = el("div", "top"), foot = el("div", "foot"), body = el("div", "in"), fresh = !u.old;
-  c.open = i === 0; c.dataset.name = u.name;
-  top.append(el("span", "name", u.name), el("span", "tag " + (fresh ? "new" : "edit"), fresh ? "New skill" : "Changed"));
+  const c = el("details", "up"), head = el("summary"), top = el("div", "top"), foot = el("div", "foot"), body = el("div", "in"), fresh = !u.old, stand = skillStand(u.v), ready = stand === "SOUND";
+  if (!ready) c.classList.add("hold");
+  c.open = ready && i === 0; c.dataset.name = u.name;
+  const tags = el("div", "tags"); tags.append(el("span", "tag " + (fresh ? "new" : "edit"), fresh ? "New skill" : "Changed"), el("span", "tag " + stand, STANDS[stand]));
+  top.append(el("span", "name", u.name), tags);
   foot.append(el("span", "", "From " + nameOf(u.v.by) + " · " + day(u.v.at)), el("span", "open"));
-  head.append(top, el("p", "what", u.v.why || u.v.what || (fresh ? "A skill the board doesn't have yet." : "New text for this skill.")), foot);
+  head.append(top, el("p", "what", u.v.why || u.v.what || (fresh ? "A skill the board doesn't have yet." : "New text for this skill.")));
+  if (u.v.sum.length) { const list = el("ul", "sumup"); u.v.sum.forEach(([k, t]) => { const li = el("li"); li.append(el("b", "", k + ": "), t); list.append(li); }); head.append(list); }
+  u.v.ratings.forEach(r => head.append(el("p", "rated", STANDS[r.word] + ", says " + nameOf(r.cat) + (r.why ? ": " + r.why : "."))));
+  if (!u.v.sum.length) head.append(el("p", "rated", nameOf(u.v.by) + " still owes a short summary: what was added, removed or changed."));
+  head.append(foot);
   body.append(fresh ? recipe(u.v.text) : sides(u.old, u.v.text));
   if (me === "Scott") {
-    const yes = el("div", "yes"), go = el("button", "go", fresh ? "✔ Approve this skill" : "✔ Approve the new version"), ask = el("button", "", "✏️ Ask for a change"), no = el("button", "", fresh ? "✖ No thanks" : "✖ Keep it as it is"), err = el("p", "err"), all = [go, ask, no];
+    const yes = el("div", "yes"), go = el("button", ready ? "go" : "", ready ? (fresh ? "✔ Approve this skill" : "✔ Approve the new version") : "Approve anyway"), ask = el("button", "", "✏️ Ask for a change"), no = el("button", "", fresh ? "✖ No thanks" : "✖ Keep it as it is"), err = el("p", "err"), all = [go, ask, no];
     const tail = u.name + " #" + u.v.id, tag = "\n@" + nameOf(u.v.by) + " ";
     all.forEach(b => { b.type = "button"; }); yes.append(...all);
     go.onclick = () => say(all, err, "SKILL APPROVED: " + tail + tag + "approved. It is on the skills board now.");
@@ -194,10 +204,12 @@ function show() {
     if (s.missing) notes.push(s.name + ": only " + s.missing.got + " of " + s.missing.of + " parts are in the room, so it can't be shown yet.");
   }
   const box = document.getElementById("wait"), board = document.getElementById("board"); box.textContent = board.textContent = "";
-  if (wait.length) {
-    const h = el("h2", "whead", me === "Scott" ? "🔔 Waiting for your yes " : "🔔 Waiting for El Gato "); h.append(el("span", "num", String(wait.length)));
-    box.append(h, el("p", "sum", "Nothing below is in use yet. The crew keeps using the old version until " + (me === "Scott" ? "you approve." : "El Gato approves.")), ...wait.map(waitCard));
+  const ready = wait.filter(u => skillStand(u.v) === "SOUND"), hold = wait.filter(u => !ready.includes(u));
+  if (ready.length) {
+    const h = el("h2", "whead", me === "Scott" ? "🔔 Waiting for your yes " : "🔔 Waiting for El Gato "); h.append(el("span", "num", String(ready.length)));
+    box.append(h, el("p", "sum", "Nothing below is in use yet. The crew keeps using the old version until " + (me === "Scott" ? "you approve." : "El Gato approves.")), ...ready.map(waitCard), el("p", "note", "✔ Sound means one other cat read it and found nothing wrong. It is not a promise."));
   }
+  if (hold.length) box.append(el("h2", "whead", "Not ready yet"), el("p", "sum", "These don't ring the bell. Each one needs a short summary and a Sound from a cat who didn't write it."), ...hold.map(waitCard));
   notes.forEach(t => box.append(el("p", "note", t)));
   if (!me) box.append(el("p", "note", code ? "The newest changes didn't load, so a skill below may be an older version. Try again in a minute." : "You see the first version of each skill. Sign in to the room on this device to see the newest."));
   const real = all.filter(s => s.state !== "Idea"), n = w => real.filter(s => s.state.startsWith(w)).length;

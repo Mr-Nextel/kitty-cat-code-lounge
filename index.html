@@ -674,7 +674,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v4.1 — the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v4.2 — a second cat checks skill changes before the bell, the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -1146,10 +1146,10 @@
     to.classList.add("found");
     setTimeout(() => to.classList.remove("found"), 1800);
   }
-  // The bell: how many skill changes wait for El Gato's yes. The skill posts are kept on this device so skills.html loads only what is new.
+  // The bell: how many checked skill changes wait for El Gato's yes. The skill posts are kept on this device so skills.html loads only what is new.
   function renderBell(messages) {
     if (typeof skillBook !== "function") return;
-    const posts = messages.filter(isSkillPost), n = [...skillBook(posts).values()].filter(skillWaiting).length, bell = $("bell");
+    const posts = messages.filter(isSkillPost), n = [...skillBook(posts).values()].filter(skillReady).length, bell = $("bell");
     if (messages.length) try { localStorage.setItem(SKILL_STASH, JSON.stringify({ last: Math.max(SKILL_START, messages[messages.length - 1].id), posts })); } catch (e) { /* skills.html fetches them itself */ }
     bell.hidden = seat !== "Scott"; bell.classList.toggle("on", n > 0);
     bell.querySelector("b").textContent = n || "";
