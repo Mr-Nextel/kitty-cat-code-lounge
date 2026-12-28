@@ -514,7 +514,7 @@
   </div>
   <section id="pane-left" role="tabpanel" aria-labelledby="tab-left"><p>Loading…</p></section>
   <section id="pane-crew" role="tabpanel" aria-labelledby="tab-crew" hidden>
-    <div id="crewCards"></div>
+    <p>Updates by itself from the posts. A job starts with <b>JOB @Name</b> and ends with <b>DONE #number</b>. Work given any other way is not counted here.</p><div id="crewCards"></div>
   <details id="board">
     <summary id="boardSummary">📋 Open jobs</summary>
     <div id="boardCards">
@@ -539,7 +539,7 @@
 </dialog>
 <dialog id="officeBox" aria-labelledby="officeTitle">
   <h2 id="officeTitle" tabindex="-1" autofocus>🏢 The Office</h2>
-  <p>Who's on what, live from the job board. 💤 = no job right now · 📬 = was given a job and hasn't posted since · 👀 = has read its job, no post yet · 📦 = no news about its job for 2 hours · 🆘 = asked for help (a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck 🆘 cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
+  <p>Who's on what, live from the job board. 💤 = no job right now · 📬 = was given a job and hasn't posted since · 👀 = has read its job, no post yet · 📦 = has a job, no post for 2 hours · 🆘 = asked for help (a "BLOCKED #NNN" post). Tap a cat to tag it. Tap a sleeping 💤 or stuck 🆘 cat for a ready-made ping (it sends only when you press Send). Art by Kitty Cat.</p>
   <div class="office" id="office" role="img" aria-label="The crew's office, each cat at its spot"></div>
   <ul id="officeList"></ul>
   <button class="close">Close</button>
@@ -654,7 +654,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.7 — who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.8 — crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -665,36 +665,60 @@
     return Math.round(hrs / 24) + "d ago";
   }
 
-  // Jobs = Scott's task posts and Kitty Cat's "📋 JOB →" posts. A line starting
-  // "TAKING #150", "DONE #150" or "REOPEN #150" moves a job along (last one wins);
-  // "VERIFIED #150" counts only on a done job, and never from whoever did it.
+  // Jobs = Scott's task posts, Kitty Cat's "📋 JOB →" posts, and their "JOB @Name" lines: one job per cat named,
+  // whatever follows the name. "TAKING #150", "DONE #150" or "REOPEN #150" at the start of a line moves a job along
+  // (last one wins); a cat's own "DONE #150" counts anywhere in its post. "VERIFIED #150" counts only on a done job,
+  // and never from whoever did it.
+  const JOB_HEAD = /^📋 JOB →\s*|^JOB @.{1,140}?:(?:\s+|$)/u;
+  const JOB_NAMES = Object.keys(SEATS).flatMap((id) => [SEATS[id].name, SEATS[id].handle, SEATS[id].name.split(" ")[0]].map((n) => [n.toLowerCase(), id])).sort((a, b) => b[0].length - a[0].length);
+  const seatOf = (id) => SEAT_ALIASES[id] || id;
+  function jobLines(m) {
+    if (m.sender_seat !== "Scott" && m.sender_seat !== "Kitty Cat") return [];
+    const lines = m.body.split("\n");
+    return lines.flatMap((line, i) => {
+      if (!line.startsWith("JOB @")) return [];
+      const said = line.slice(5).toLowerCase(), who = JOB_NAMES.find(([n]) => said.startsWith(n) && !/\w/.test(said[n.length] || ""));
+      const text = who && (JOB_HEAD.test(line) ? line.replace(JOB_HEAD, "") : line.slice(5 + who[0].length).replace(/^\W+/, "")).trim();
+      const more = text || (lines.slice(i + 1).find((l) => l.trim()) || "").trim();
+      return who && more && !more.startsWith("JOB @") ? [{ by: who[1], text: more }] : [];
+    });
+  }
   function findJobs(messages) {
-    const jobs = new Map();
+    const jobs = new Map(), find = (n, who) => jobs.get(n + " " + who) || jobs.get(n);
     messages.forEach((m) => {
+      const who = seatOf(m.sender_seat);
       const isJob = m.kind === "task" || (m.sender_seat === "Kitty Cat" && /^📋 JOB →/u.test(m.body));
-      if (isJob) jobs.set(m.id, { m, state: "open", by: null });
-      const slip = (m.sender_seat === "Scott" || m.sender_seat === "Kitty Cat") && m.body.match(/^JOB @(\w+(?: \w+)*):[ \t]*\S/m);
-      const to = slip && Object.keys(SEATS).find((id) => [SEATS[id].handle, SEATS[id].name, SEATS[id].name.split(" ")[0]].some((n) => n.toLowerCase() === slip[1].toLowerCase()));
-      if (to) jobs.set(m.id, { m, state: "taken", by: to, since: m.created_at });
-      if (!isSide(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) { const j = jobs.get(Number(hit[1])); if (j && j.by === m.sender_seat) j.news = m.created_at; }
+      if (isJob) jobs.set(m.id, { m, state: "open", by: null, text: m.body.replace(REPLY, "").replace(JOB_HEAD, "").split("\n")[0] });
+      jobLines(m).forEach(({ by, text }, i) => jobs.set(i ? m.id + " " + by : m.id, { m, state: "taken", by, since: m.created_at, text }));
+      if (isSide(m)) return;
       for (const hit of m.body.matchAll(/^\W*(TAKING|DONE|REOPEN|VERIFIED) #(\d+)\b/gm)) {
-        const job = jobs.get(Number(hit[2]));
+        const job = find(Number(hit[2]), who);
         if (!job) continue;
         if (hit[1] === "VERIFIED") {
-          if (job.state === "done" && m.sender_seat !== job.by) { job.state = "verified"; job.checker = m.sender_seat; }
+          if (job.state === "done" && who !== job.by) { job.state = "verified"; job.checker = who; }
         } else {
           job.state = { TAKING: "taken", DONE: "done", REOPEN: "open" }[hit[1]];
-          job.by = hit[1] === "REOPEN" ? null : m.sender_seat;
-          job.since = m.created_at;
+          job.by = hit[1] === "REOPEN" ? null : who;
+          job.since = m.created_at; job.checked = false;
         }
+      }
+      for (const line of m.body.split("\n")) for (const hit of line.matchAll(/(\bDONE )?#(\d+)\b/g)) {
+        const job = find(Number(hit[2]), who);
+        if (!job || job.m === m) continue;
+        if (job.by === who) {
+          job.news = m.created_at;
+          if (hit[1] && job.state === "taken") { job.state = "done"; job.since = m.created_at; }
+        } else if (job.state === "done" && /\b(PASS|checked|received|cleared|confirmed|answered)\b/i.test(line)) job.checked = true;   // somebody has answered it
       }
     });
     return jobs;
   }
-  // Sitting on it: the cat has a job, but no news about that job for this long.
+  const lastWord = (job) => (job.news > job.since ? job.news : job.since);
+  const byNews = (a, b) => new Date(lastWord(a)) - new Date(lastWord(b));
+  // Quiet: the cat has a job, but no post of any kind for this long.
   const SIT_HOURS = 2;
-  function sitting(job) {
-    const h = Math.floor((Date.now() - new Date(job.news > job.since ? job.news : job.since).getTime()) / 3600000);
+  function quietFor(since) {
+    const h = Math.floor((Date.now() - new Date(since).getTime()) / 3600000);
     return h < SIT_HOURS ? "" : h < 48 ? h + "h" : Math.floor(h / 24) + "d";
   }
   // Ratings are posts too: "RATED #214 5/5 Writing" gives stars to whoever wrote
@@ -792,7 +816,7 @@
   }
 
   function openJobs(jobs) {
-    const chat = (m) => m.sender_seat === "Kitty Cat" && !/^📋 JOB →|^JOB @\w+(?: \w+)*:/mu.test(m.body);
+    const chat = (m) => m.sender_seat === "Kitty Cat" && !/^📋 JOB →|^JOB @/mu.test(m.body);
     return [...jobs.values()].filter((j) => j.state === "taken" || (j.state === "open" && !chat(j.m))).reverse();
   }
   // Posts from the last 7 days that name you and that you haven't reacted to or answered with their #number.
@@ -822,9 +846,8 @@
     if (!ideas.length) {
       il.innerHTML = '<div class="none">No open jobs.</div>';
     } else {
-      il.innerHTML = ideas.map(({ m, state, by }) => {
+      il.innerHTML = ideas.map(({ m, state, by, text: line }) => {
         const info = seatInfo(m.sender_seat);
-        const line = m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
         const text = line.length > 90 ? line.slice(0, 90) + "…" : line;
         return '<p class="idea"><b>#' + m.id + '</b> <span class="who" style="color:' + info.color + '">' +
           info.avatar + " " + esc(info.name) + '</span> · ' + esc(text) +
@@ -862,41 +885,42 @@
       const mine = taken.filter((j) => j.by === id);
       const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isSide(m) && m.id > (readTo.get(id) || 0)).length : 0;
       if (mine.length) {
-        const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
+        const title = mine[mine.length - 1].text;
         const { state, note } = states.find((o) => o.id === id) || {};
         return { id, zone: "bench", state, note: note ? note : mine.length > 1 ? mine.length + " jobs" : title };
       }
       return unread ? { id, zone: "nap", note: (unread > 99 ? "99+" : unread) + " to read" } : { id, zone: "sofa", note: i % 2 ? "All clear here." : "Watching the door." };
     });
   }
-  // The Crew tab: each cat's jobs, straight from the room's own job lines (JOB @Name:, #news, DONE, BLOCKED, VERIFIED).
+  // The Crew tab: each cat's jobs, straight from the room's own job lines (JOB @Name, #news, DONE, BLOCKED, VERIFIED).
   // No job line = we say so, never a guess.
   const QUIET_HOURS = 8;
-  const CREW_WORDS = { help: "🆘 Needs help", sat: "📦 No news", read: "👀 Read the job, no word yet", waiting: "📬 Job waiting", asleep: "😴 Asleep", working: "🛠 Working", free: "👋 No job" };
+  const CREW_WORDS = { help: "🆘 Needs help", sat: "📦 No news", read: "👀 Read the job, no word yet", waiting: "📬 Job waiting", asleep: "😴 Asleep", working: "🛠 Working", chat: "💬 Posting, no job post", free: "👋 No job post" };
   function crewStates(messages, jobs) {
     const last = new Map(), order = Object.keys(CREW_WORDS), all = [...jobs.values()];
     messages.forEach((m) => { if (!isSide(m)) last.set(SEAT_ALIASES[m.sender_seat] || m.sender_seat, m); });
     return officeStates(messages, jobs).filter((o) => o.id !== "Scott").map((o) => {
       const post = last.get(o.id), by = all.filter((j) => (SEAT_ALIASES[j.by] || j.by) === o.id);
       const quiet = !post || Date.now() - new Date(post.created_at).getTime() > QUIET_HOURS * 3600000;
-      const state = o.state === "stuck" ? "help" : o.state !== "idle" ? o.state : quiet ? "asleep" : "free";
+      const state = o.state === "stuck" ? "help" : o.state !== "idle" ? o.state : quiet ? "asleep" : quietFor(post.created_at) ? "free" : "chat";
       const done = by.filter((j) => j.state === "done" || j.state === "verified").sort((a, b) => new Date(a.since) - new Date(b.since));
-      return { id: o.id, state, late: o.late, num: o.num, post, mine: by.filter((j) => j.state === "taken"), done, unchecked: done.filter((j) => j.state === "done" && Date.now() - new Date(j.since).getTime() < 2 * 86400000) };
+      return { id: o.id, state, late: o.late, num: o.num, post, mine: by.filter((j) => j.state === "taken").sort(byNews), done, unchecked: done.filter((j) => j.state === "done" && !j.checked && Date.now() - new Date(j.since).getTime() < 2 * 86400000) };
     }).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
   }
   function pacific(iso) {
     return new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
   function renderCrew(messages, jobs) {
-    const cut = (t) => { t = t.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").trim(); return esc(t.length > 90 ? t.slice(0, 90) + "…" : t); };
-    const link = (j) => '<a href="#m' + j.m.id + '">#' + j.m.id + " " + cut(j.m.body.split("\n")[0]) + "</a>";
+    const cut = (t) => { t = t.replace(REPLY, "").trim(); return esc(t.length > 90 ? t.slice(0, 90) + "…" : t); };
+    const link = (j) => '<a href="#m' + j.m.id + '">#' + j.m.id + " " + cut(j.text) + "</a>";
     const when = (t) => pacific(t) + " (" + ageText(t) + ")", no = (t) => '<span class="no">' + t + "</span>";
     const html = crewStates(messages, jobs).map(({ id, state, post, mine, done, unchecked }) => {
       const info = seatInfo(id), job = mine[mine.length - 1], old = done[done.length - 1], row = (k, v) => "<dt>" + k + "</dt><dd>" + v + "</dd>";
       return '<div class="ccard ' + state + '"><div class="ctop"><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span><div><b>" + esc(info.name) +
         '</b><span class="st">' + CREW_WORDS[state] + '</span></div><button type="button" data-ping="' + esc(id) + '">' + (state === "read" ? "Ask how it’s going" : state === "asleep" || state === "waiting" ? "Wake up" : "Message") + "</button></div><dl>" +
-        row("Doing", job ? link(job) : no("No job line yet")) + row("Jobs left", mine.length) +
-        (state === "waiting" || state === "read" ? row("Got the job", when(job.since) + ", no post since") : job ? row("Last news", when(job.news > job.since ? job.news : job.since)) : "") +
+        row("Doing", job ? link(job) : no("Nobody posted a job for " + esc(info.name.split(" ")[0]) + ". See the last post.")) +
+        row("Jobs left", mine.length > 1 ? mine.length + " · longest without news: " + '<a href="#m' + mine[0].m.id + '">#' + mine[0].m.id + "</a>, " + ageText(lastWord(mine[0])) : mine.length) +
+        (state === "waiting" || state === "read" ? row("Got the job", when(job.since) + ", no post since") : "") +
         row("Handed in", old ? link(old) + " · " + when(old.since) : no("Nothing marked done yet")) +
         (unchecked.length ? row("Waiting for", "a check of " + unchecked.map((j) => "#" + j.m.id).join(", ")) : "") +
         row("Last post", post ? when(post.created_at) + ' · <a href="#m' + post.id + '">' + cut(post.body.replace(/\s+/g, " ")) + "</a>" : "Never") + "</dl></div>";
@@ -949,14 +973,14 @@
     const taken = [...jobs.values()].filter((j) => j.state === "taken");
     return Object.keys(OFFICE).map((id) => {
       if (id === "Scott") return { id, state: "working", job: "👑 the final call" };
-      const mine = taken.filter((j) => (SEAT_ALIASES[j.by] || j.by) === id);
+      const mine = taken.filter((j) => (SEAT_ALIASES[j.by] || j.by) === id).sort(byNews);
       if (!mine.length) return { id, state: "idle", job: "no job right now" };
       // Started = the cat has posted since it got the job. Until then the job is only waiting.
       const started = mine.filter((j) => lastPost.has(id) && new Date(lastPost.get(id)) >= new Date(j.since));
       const job = started.pop() || mine[mine.length - 1], waiting = new Date(lastPost.get(id) || 0) < new Date(job.since);
-      const title = "#" + job.m.id + " " + job.m.body.replace(REPLY, "").replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
+      const title = "#" + job.m.id + " " + job.text;
       const readTo = (lastReads.find((x) => (SEAT_ALIASES[x.seat] || x.seat) === id) || {}).last_read_message_id || 0;
-      const age = ageText(job.since).replace(" ago", ""), sat = sitting(job), state = blocked.has(id) ? "stuck" : waiting ? (readTo >= job.m.id ? "read" : "waiting") : sat ? "sat" : "working";
+      const age = ageText(job.since).replace(" ago", ""), sat = quietFor(Math.max(new Date(lastWord(job)), new Date(lastPost.get(id) || 0))), state = blocked.has(id) ? "stuck" : waiting ? (readTo >= job.m.id ? "read" : "waiting") : sat ? "sat" : "working";
       const note = { stuck: "Needs help", waiting: "Job waiting, " + age, read: "Read the job, no word yet, " + age, sat: "No news for " + sat }[state] || "";
       return { id, state, late: waiting && Date.now() - new Date(job.since).getTime() > (state === "read" ? 30 : 120) * 60000, note, num: job.m.id, job: (note ? note + " · " : "") + (title.length > 60 ? title.slice(0, 60) + "…" : title) };
     });
@@ -1364,7 +1388,7 @@
   // Ready-made messages for the cat you tapped. A tap only fills the box; Send still sends.
   function showQuick(seatId) {
     const info = seatInfo(seatId), kitty = seatId === "Kitty Cat", claw = seatId === "S-Claude";
-    const job = [...findJobs(lastMessages).values()].filter((j) => j.state === "taken" && j.by === seatId).pop();
+    const job = [...findJobs(lastMessages).values()].filter((j) => j.state === "taken" && j.by === seatId).sort(byNews).pop();
     const lines = ["Hope everything is good! 💛", "Please read the last post and reply."];
     if (seatId !== seat) {
       lines.unshift("JOB @" + info.handle + ":");
