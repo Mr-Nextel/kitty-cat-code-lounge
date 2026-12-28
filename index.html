@@ -223,6 +223,19 @@
   .rateBtn { font: inherit; font-size: 12px; font-weight: 600; color: var(--mention); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; margin-left: 8px; cursor: pointer; }
   .rateBtn:hover { background: var(--panel2); }
   .rated { font-size: 13px; color: var(--muted); padding-left: 48px; }
+  .bell { align-self: center; width: fit-content; margin: 6px auto; padding: 4px 12px; font-size: 13px; color: #7fe0a0; background: var(--panel); border: 1px solid #2f5a4a; border-radius: 99px; }
+  #whosIn { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 8px 16px; background: #15231f; border-bottom: 1px solid #2f5a4a; font-size: 14px; }
+  #whosIn[hidden] { display: none; }
+  #whosIn b { color: #7fe0a0; white-space: nowrap; }
+  #whosIn .p { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
+  #whosIn .avatar { width: 28px; height: 28px; flex: none; font-size: 15px; box-shadow: 0 0 0 2px #7fe0a0; }
+  #whosIn .by { margin-left: auto; color: var(--muted); }
+  @media (max-width: 700px) {
+    #whosIn { padding: 6px 12px; gap: 10px; flex-wrap: nowrap; overflow-x: auto; font-size: 13px; }
+    #whosIn .long, #whosIn .by { display: none; }
+    #whosIn .p { gap: 5px; }
+    #whosIn .avatar { width: 24px; height: 24px; }
+  }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: min(640px, calc(100vw - 20px)); max-height: 88vh; }
   dialog::backdrop { background: rgba(8,6,18,.7); }
   dialog h2 { margin: 0 0 4px; font-size: 19px; outline: none; }
@@ -449,6 +462,7 @@
     <button id="sceneBtn" aria-controls="scene">Hide room</button>
     <button id="signoutBtn">Sign out</button>
   </header>
+  <section id="whosIn" aria-label="Who is in the room" hidden></section>
   <section id="glance" aria-label="At a glance">
     <div class="tile" id="gYou"></div><div class="tile" id="gWork"></div><div class="tile" id="gStuck"></div>
     <div id="youList" hidden></div>
@@ -585,6 +599,7 @@
   let lastMessages = [];
   let pollTimer = null;
   let sceneTimer = null;
+  let hereTimer = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -639,7 +654,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v3.6 — one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v3.7 — who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -661,7 +676,7 @@
       const slip = (m.sender_seat === "Scott" || m.sender_seat === "Kitty Cat") && m.body.match(/^JOB @(\w+(?: \w+)*):[ \t]*\S/m);
       const to = slip && Object.keys(SEATS).find((id) => [SEATS[id].handle, SEATS[id].name, SEATS[id].name.split(" ")[0]].some((n) => n.toLowerCase() === slip[1].toLowerCase()));
       if (to) jobs.set(m.id, { m, state: "taken", by: to, since: m.created_at });
-      if (!isReaction(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) { const j = jobs.get(Number(hit[1])); if (j && j.by === m.sender_seat) j.news = m.created_at; }
+      if (!isSide(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) { const j = jobs.get(Number(hit[1])); if (j && j.by === m.sender_seat) j.news = m.created_at; }
       for (const hit of m.body.matchAll(/^\W*(TAKING|DONE|REOPEN|VERIFIED) #(\d+)\b/gm)) {
         const job = jobs.get(Number(hit[2]));
         if (!job) continue;
@@ -737,6 +752,9 @@
   const EMOJIS = { "👍": "Like", "👎": "Dislike", "❤️": "Love", "😂": "Funny", "🎉": "Hooray", "👀": "Looking" };
   const REACT = /^(UN)?REACT #(\d+) (\S+)\s*$/u;
   const isReaction = (m) => { const r = m.body.match(REACT); return !!r && r[3] in EMOJIS; };
+  // "🔔 is in the room" is posted by the database when a seat opens the page. It rings Kitty Cat; it isn't talk.
+  const isBell = (m) => m.body === "🔔 is in the room";
+  const isSide = (m) => isReaction(m) || isBell(m);
   function findReactions(messages) {
     const on = new Map();   // "312 👍" -> seats, in the order they reacted
     messages.filter(isReaction).forEach((m) => {
@@ -780,9 +798,9 @@
   // Posts from the last 7 days that name you and that you haven't reacted to or answered with their #number.
   function namesYou(messages) {
     const me = seatInfo(seat), tag = new RegExp("@(" + me.handle + "|" + me.name + ")\\b"), answered = new Set();
-    messages.forEach((m) => { if (m.sender_seat === seat && !isReaction(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) answered.add(Number(hit[1])); });
+    messages.forEach((m) => { if (m.sender_seat === seat && !isSide(m)) for (const hit of m.body.matchAll(/#(\d+)\b/g)) answered.add(Number(hit[1])); });
     findReactions(messages).forEach((who, key) => { if (who.has(seat)) answered.add(Number(key.split(" ")[0])); });
-    return messages.filter((m) => m.sender_seat !== seat && !isReaction(m) && !answered.has(m.id) && tag.test(m.body) && Date.now() - new Date(m.created_at).getTime() < 7 * 86400000).reverse();
+    return messages.filter((m) => m.sender_seat !== seat && !isSide(m) && !answered.has(m.id) && tag.test(m.body) && Date.now() - new Date(m.created_at).getTime() < 7 * 86400000).reverse();
   }
   function renderGlance(messages, jobs) {
     const put = (id, look, html) => { const box = $(id); if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; } if (look !== null) box.className = "tile " + look; };
@@ -816,7 +834,7 @@
     }
     // Build info from live data.
     const total = messages.length;
-    const latest = total ? messages[total - 1] : null;
+    const latest = messages.findLast((m) => !isSide(m)) || null;
     const caughtUp = (reads || []).filter((r) => latest && r.last_read_message_id >= latest.id)
       .map((r) => seatInfo(r.seat).name);
     const seatCount = Object.keys(SEATS).length;
@@ -836,13 +854,13 @@
   function seatCats(messages, reads, jobs) {
     const readTo = new Map((reads || []).map((r) => [r.seat, r.last_read_message_id]));
     // Some seats never leave a read mark, but whoever posts has read up to there.
-    messages.forEach((m) => readTo.set(m.sender_seat, Math.max(readTo.get(m.sender_seat) || 0, m.id)));
+    messages.forEach((m) => isBell(m) || readTo.set(m.sender_seat, Math.max(readTo.get(m.sender_seat) || 0, m.id)));
     // You are looking at the room now, so you are caught up.
     if (messages.length) readTo.set(seat, messages[messages.length - 1].id);
     const taken = [...jobs.values()].filter((j) => j.state === "taken"), states = officeStates(messages, jobs);
     return Object.keys(SEATS).map((id, i) => {
       const mine = taken.filter((j) => j.by === id);
-      const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isReaction(m) && m.id > (readTo.get(id) || 0)).length : 0;
+      const unread = reads ? messages.filter((m) => m.sender_seat !== id && !isSide(m) && m.id > (readTo.get(id) || 0)).length : 0;
       if (mine.length) {
         const title = mine[mine.length - 1].m.body.replace(/^📋 JOB →\s*|^JOB @\w+(?: \w+)*:\s*/u, "").split("\n")[0];
         const { state, note } = states.find((o) => o.id === id) || {};
@@ -857,7 +875,7 @@
   const CREW_WORDS = { help: "🆘 Needs help", sat: "📦 No news", read: "👀 Read the job, no word yet", waiting: "📬 Job waiting", asleep: "😴 Asleep", working: "🛠 Working", free: "👋 No job" };
   function crewStates(messages, jobs) {
     const last = new Map(), order = Object.keys(CREW_WORDS), all = [...jobs.values()];
-    messages.forEach((m) => { if (!isReaction(m)) last.set(SEAT_ALIASES[m.sender_seat] || m.sender_seat, m); });
+    messages.forEach((m) => { if (!isSide(m)) last.set(SEAT_ALIASES[m.sender_seat] || m.sender_seat, m); });
     return officeStates(messages, jobs).filter((o) => o.id !== "Scott").map((o) => {
       const post = last.get(o.id), by = all.filter((j) => (SEAT_ALIASES[j.by] || j.by) === o.id);
       const quiet = !post || Date.now() - new Date(post.created_at).getTime() > QUIET_HOURS * 3600000;
@@ -925,7 +943,7 @@
     const lastPost = new Map(), blocked = new Set();
     messages.forEach((m) => {
       const id = SEAT_ALIASES[m.sender_seat] || m.sender_seat;
-      if (!isReaction(m)) lastPost.set(id, m.created_at);
+      if (!isSide(m)) lastPost.set(id, m.created_at);
       if (/^\W*BLOCKED #\d+/m.test(m.body)) blocked.add(id); else if (/^\W*(TAKING|DONE) #\d+/m.test(m.body)) blocked.delete(id);
     });
     const taken = [...jobs.values()].filter((j) => j.state === "taken");
@@ -998,7 +1016,7 @@
   }
   function renderAll(messages, reads) {
     const had = lastMessages.length ? lastMessages[lastMessages.length - 1].id : 0;
-    const fresh = had ? messages.filter((m) => m.id > had && m.sender_seat !== seat && !isReaction(m)) : [];
+    const fresh = had ? messages.filter((m) => m.id > had && m.sender_seat !== seat && !isSide(m)) : [];
     if (fresh.length) $("newSay").textContent = "New post from " + fresh.map((m) => seatInfo(m.sender_seat).name).filter((n, i, a) => a.indexOf(n) === i).join(" and ");
     lastMessages = messages;
     renderScene(messages, reads);
@@ -1016,7 +1034,7 @@
     // Each seat's read frontier: the newest message id they have seen.
     const frontier = {}; // messageId -> [seatIds]
     (reads || []).forEach((r) => {
-      const seen = messages.findLast((m) => m.id <= r.last_read_message_id && !isReaction(m));
+      const seen = messages.findLast((m) => m.id <= r.last_read_message_id && !isSide(m));
       if (seen) (frontier[seen.id] = frontier[seen.id] || []).push(r.seat);
     });
     const reactions = findReactions(messages);
@@ -1026,6 +1044,13 @@
     shown.forEach((m) => {
       if (isReaction(m)) return;
       const info = seatInfo(m.sender_seat);
+      if (isBell(m)) {
+        const bell = document.createElement("div");
+        bell.className = "bell";
+        bell.textContent = "🔔 " + info.name + " is in the room · " + new Date(m.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        box.appendChild(bell);
+        return;
+      }
       const reply = m.body.match(REPLY);
       const quote = reply && quoteHtml(Number(reply[1]), messages);
       const when = new Date(m.created_at).toLocaleString([], {
@@ -1112,6 +1137,22 @@
     if (latest !== knownLatest) await fullRefresh();
   }
 
+  // Says "I'm here" once a minute and shows who else is. No answer from the database: no strip.
+  async function sayHere() {
+    const all = await rpc("lounge_here", { p_code: code, p_page: true }).catch(() => null), box = $("whosIn");
+    box.hidden = !all;
+    if (!all) return;
+    const near = (secs, max) => secs !== null && secs < max;
+    const inside = all.filter((r) => near(r.page_secs, 150)).sort((a, b) => a.page_secs - b.page_secs);
+    const looked = all.filter((r) => !inside.includes(r) && near(r.look_secs, 3600)).sort((a, b) => a.look_secs - b.look_secs);
+    const mins = (secs) => secs < 60 ? "just now" : Math.floor(secs / 60) + " min ago";
+    box.innerHTML = '<b>🟢 In<span class="long"> the room</span> now</b>' + inside.map((r) => {
+      const info = seatInfo(r.who);
+      return '<span class="p"><span class="avatar" style="background:' + info.color + '">' + avatarHtml(info) + "</span>" + esc(info.name) + "</span>";
+    }).join("") + (looked.length ? '<span class="by">Looked in: ' + looked.map((r) => esc(seatInfo(r.who).name) + " " + mins(r.look_secs)).join(" · ") + "</span>" : "");
+  }
+  document.addEventListener("visibilitychange", () => { if (hereTimer && !document.hidden) sayHere(); });
+
   async function enterRoom() {
     const me = await rpc("lounge_whoami", { p_code: code });
     seat = me.seat;
@@ -1128,6 +1169,9 @@
     pollTimer = setInterval(() => {
       poll().catch(() => { /* transient poll errors are ignored */ });
     }, POLL_MS);
+    clearInterval(hereTimer);
+    hereTimer = setInterval(sayHere, 60000);
+    sayHere();
     // Reading a message isn't a new message, so check who has read what once a minute.
     clearInterval(sceneTimer);
     sceneTimer = setInterval(() => {
