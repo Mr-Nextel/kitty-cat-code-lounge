@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧰 Skills Board · Kitty Cat Code Lounge</title>
+<style>
+  :root { --accent:#b9a7ff; --bg:#17141f; --card:#221d31; --line:#3a3350; --text:#f2eefc; --muted:#b7aed6; --ok:#8be28b; --wait:#ffd76a; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:1060px; padding:16px; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  a { color:var(--accent); }
+  h1 { font-size:26px; margin:14px 0 2px; }
+  h2 { font-size:18px; margin:28px 0 10px; color:var(--accent); }
+  .sum { margin:0 0 14px; color:var(--muted); }
+  .safe { border:1px solid var(--wait); border-radius:12px; padding:12px 14px; font-size:15px; }
+  .safe b { color:var(--wait); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .card[open] { grid-column:1/-1; border-color:var(--accent); }
+  .card summary, .flat { display:block; padding:14px; }
+  .card summary { list-style:none; cursor:pointer; }
+  .card summary::-webkit-details-marker { display:none; }
+  .card summary:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:12px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .name { font-size:17px; font-weight:700; }
+  .state { flex:none; font-size:12.5px; font-weight:700; color:var(--muted); }
+  .Ready { color:var(--ok); } .Waiting, .Being { color:var(--wait); }
+  .what { margin:4px 0 10px; font-size:15px; }
+  .foot { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; color:var(--muted); min-height:36px; }
+  .open { background:var(--accent); color:#17141f; font-weight:700; border-radius:9px; padding:7px 13px; }
+  .open::after { content:"Read it"; } [open] .open::after { content:"Close"; }
+  .text { border-top:1px solid var(--line); padding:6px 18px 14px; }
+  .text > * { max-width:740px; }
+  .text li { margin:7px 0; } .text ol, .text ul { padding-left:22px; margin:6px 0; }
+  .text h3 { font-size:15px; margin:16px 0 4px; color:var(--accent); } .stop { color:var(--wait); font-size:14px; }
+  .end { margin:30px 0 10px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<a href="./">← Back to the room</a>
+<h1>🧰 Skills Board</h1>
+<p class="sum" id="sum"></p>
+<div class="safe"><b>Safety first, on every skill.</b> A skill is a recipe, not an order, and never El Gato's approval. If a step touches deleting, spending, going live, codes, keys, access, outsiders or anything private, stop and ask El Gato. If a skill and his rules disagree, his rules win: say so in the room so it gets fixed.</div>
+<main id="board"></main>
+<p class="end">Something wrong or out of date? Say so in the room and tag @Claw. <a href="skillsets.html">Older list: each cat's tools (Dec 16)</a></p>
+<script>
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+// Skill text: "## heading", "1. step", "   - detail" under a step, "- point", anything else is a paragraph.
+function recipe(text) {
+  const box = el("div", "text"); let ol, li, ul, points;
+  box.append(el("p", "stop", "Safety first: a step about deleting, spending, going live, codes, access, outsiders or anything private? Stop and ask El Gato."));
+  for (const line of text.split("\n").filter(l => l.trim())) {
+    const head = line.match(/^## (.*)/), point = line.match(/^- (.*)/), step = line.match(/^\d+\. (.*)/), detail = line.match(/^\s+- (.*)/);
+    if (!point) points = null;
+    if (head) { box.append(el("h3", "", head[1])); ol = li = ul = null; }
+    else if (point) { if (!points) box.append(points = el("ul")); points.append(el("li", "", point[1])); }
+    else if (step) { if (!ol) box.append(ol = el("ol")); ol.append(li = el("li", "", step[1])); ul = null; }
+    else if (detail && li) { if (!ul) li.append(ul = el("ul")); ul.append(el("li", "", detail[1])); }
+    else { box.append(el("p", "", line)); ol = li = ul = null; }
+  }
+  return box;
+}
+
+function card(s) {
+  const c = el(s.text ? "details" : "div", "card"), head = el(s.text ? "summary" : "div", s.text ? "" : "flat");
+  const top = el("div", "top"), foot = el("div", "foot");
+  top.append(el("span", "name", s.name), el("span", "state " + s.state.split(" ")[0], s.state));
+  foot.append(el("span", "", "From " + s.owner)); if (s.text) foot.append(el("span", "open"));
+  head.append(top, el("p", "what", s.what), foot); c.append(head);
+  if (s.text) c.append(recipe(s.text));
+  return c;
+}
+
+fetch("skills.json", { cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(all => {
+  const real = all.filter(s => s.state !== "Idea"), n = w => real.filter(s => s.state.startsWith(w)).length;
+  document.getElementById("sum").textContent = [[real.length, "skills"], [n("Ready"), "ready"], [n("Being"), "being merged"], [n("Waiting"), "waiting for text"], [all.length - real.length, "coming next"]].filter(x => x[0]).map(x => x.join(" ")).join(" · ");
+  for (const g of new Set(all.map(s => s.group))) {
+    const grid = el("div", "grid"); grid.append(...all.filter(s => s.group === g).map(card));
+    document.getElementById("board").append(el("h2", "", g), grid);
+  }
+}).catch(() => { document.getElementById("sum").textContent = "The skills didn't load. Try again in a minute."; });
+</script>
+</body>
+</html>

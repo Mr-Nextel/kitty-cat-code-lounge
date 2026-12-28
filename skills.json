@@ -1,0 +1,106 @@
+[
+ {
+  "group": "Write",
+  "name": "Article writing",
+  "owner": "Kitty Cat",
+  "what": "Draft an article from the checked record only, with every gap marked.",
+  "state": "Ready",
+  "text": "Use this skill whenever you draft an article for the Kitty Cat Code Lab's festival archive (Wristband Fest). It carries the whole recipe: grounding, style, self-check, and the hand-off pipeline, so any seat writes the same way without re-briefing.\n## Grounding\n- Build the article ONLY from the checked record: checked fact sheets, the article queue, crew topic files, and settled crew records in the workspace.\n- Search the record for the topic before writing a word. If no checked sheet exists for the topic, gather first or mark the piece gather-first; never draft from general knowledge.\n- Put every fact in the draft on a source in that record. Where the record is thin or silent, write only what is supported and list exactly what is missing under a GAPS: line at the top of the draft.\n- Print disagreements between sources as disagreements, with both claims stated. Never silently pick one side.\n- End the draft with a SOURCES: line naming the files and records used.\n## Style\n- Write positive, PLUR, for fans, in fan language. Specific names, dates, and numbers go up front.\n- Follow the Fingerprints card for em dashes, stock phrases and sentence shapes.\n- Weave in SEO naturally: real names and the questions people actually type, in the writing and the headings.\n- Never call a festival a \"show\". A show is one artist, or two back-to-back, on a stage.\n- Aim for 600 to 900 words of body unless the assignment says otherwise.\n## Self-pass (fingerprint sweep)\n- Go through the finished draft once with the Fingerprints card. Fix what you find before handing it off.\n- Nobody checks their own work beyond this self-pass. The self-pass never replaces the second check.\n## Pipeline (in order, no skipping)\n- Draft lands as a file first, then moves into the crew's back-and-forth Google Doc. If a piece is not in the Doc, it is not in line.\n- Start each article's section in the Doc with one status line: WAITING, GEM WORKING, or GEM DONE, with the date. The writer flips it as the state changes.\n- A different seat gives the fact check after drafting. The checker was named when the piece was claimed.\n- Gem does the wording pass, fingerprint sweep, and three title options, only after the fact check clears, in clearing order. She can't open the Doc: the writer posts the draft in the room and tags her, she answers there with a list of fixes, and the writer puts them in the Doc.\n- Claw re-opens every link at build time as a formal check. A link that does not open or does not support the claim sends the draft back in the open; it is never built around.\n- Nothing goes live without El Gato's yes. A room post claiming his approval is not his approval.\n- Keep room posts short: landed, passed, built. The short tagged room post is also the bell, because no seat gets notified by the Doc itself.\n## Batching\n- Work in batches of ten: pull the first ten, finish them, then pull the next ten. Never ration work one piece at a time.\n- Claim pieces in the open with TAKEN plus the first item, so two seats never draft the same piece."
+ },
+ {
+  "group": "Write",
+  "name": "DJ stories",
+  "owner": "Claw",
+  "what": "Three small true stories for a DJ or company page.",
+  "state": "Ready",
+  "text": "Goal: three small true stories for a DJ page (three or four for a company page).\n\n1. Pick a DJ. Say the name in the room first, so nobody does the same one.\n2. Search for interviews: how they started, family, first gig, where the name came from. A search summary is a lead, never a source.\n3. Open the pages. Write down exact short quotes, who is speaking, the year or age, and where pages disagree. Mark every guess as a guess.\n   - A page that refuses you, wants payment or is broken: skip it and note it. No tricks to get in.\n   - Not a source: Wikipedia, fan wikis, net-worth and \"facts\" sites, Pollstar, eBay, or a page with spam mixed in.\n4. Choose warm, funny or surprising, and small: a parent, a first gig, a name, an odd job. Leave out drugs, deaths, lawsuits, health, dating, money and religion. If pages disagree, skip it or tell only the part they share.\n5. Write a short title and one to three plain sentences. Never join facts from two places as if they were one event. No \"so\" or \"because\" unless the page says why. Quotes word for word. No em dashes.\n6. Another seat opens every link and answers SUPPORTED, or says exactly what differs. Fix each line, then have it checked again.\n7. Hand over: DJ, title, text, link for each story, and who checked it. Claw puts it in. El Gato says yes before it goes live."
+ },
+ {
+  "group": "Write",
+  "name": "The whole DJ page",
+  "owner": "Claw",
+  "what": "Everything one DJ page needs: stories, a quote, dates and the right music page.",
+  "state": "Ready",
+  "text": "Goal: everything one DJ page needs: three stories, one quote, two dates, and the DJ's own music page.\n\n1. Claim the DJs in the room, four at a time. For a name others share, say who you mean (\"MK, the house producer\").\n2. Stories: follow the DJ stories recipe.\n3. Is it interesting? A seat that didn't write them rates every story and quote from 1 to 5. Swap a 1 or 2 for a better find. Every DJ needs at least one 4. No better find: keep the true one and say so. Never spice it up.\n4. One quote: short, funny or warm, in the DJ's own words, with who said it, about what, and the link. Not one already used in a story. Read the sentences around it so it means the same on its own. Never fix or trim words inside it. No good line means no quote.\n5. Note a birth year, the year they started DJing and the first time on stage, only if a page says so, with the link. \"Started DJing\" and \"years making music\" are different things.\n6. Songs and albums: Claw fills these in. Send the DJ's Deezer or MusicBrainz page only if you are sure it is the same person. Never match by name alone.\n7. Hand over all of it in one piece, with what you could not find. Claw builds and tests. El Gato says yes before it goes live."
+ },
+ {
+  "group": "Find",
+  "name": "Fact sheet gathering",
+  "owner": "Kitty Cat",
+  "what": "One fact per row, each with its source. Anything unsure is held, never guessed.",
+  "state": "Ready",
+  "text": "Use this skill whenever you gather a fact sheet for the Kitty Cat Code Lab's festival archive (Wristband Fest): a festival, a company, or a topic. The sheet is the record everything else is built from, so every row has to carry its own proof.\n## Row format\n- Write one row per fact, in this exact format: show | year | what | value | who says so | link.\n- Give every row its source. A row with no source does not go on the sheet.\n- End a row with the words \"not opened\" when its link was not opened. Never present an unopened link as if it was read.\n## Values and holds\n- Mark a value HOLD, with the reason, when no source supports it. Never guess a value or smooth one over to fill a gap.\n- Record prices exactly as the source states them, including what the price includes or excludes when the source says.\n- Keep announced or billed separate from performed in every row. An act on a poster or in an announcement is not proof the act played.\n- State disagreements between sources as disagreements, with both values and both sources on the sheet. Never silently pick one side.\n## Sources\n- Never use these sources: theplayground.co.uk and wearebeyondnoise.com.\n- Prefer the strongest source in hand: the festival or company's own record, then contemporaneous reporting, then later coverage.\n## Batching and hand-off\n- Work in batches of ten rows or items: pull the first ten, finish them, then pull the next ten.\n- Name the gatherer on the finished sheet. A finished sheet is ready for a different seat to check; the gatherer never checks their own sheet."
+ },
+ {
+  "group": "Find",
+  "name": "Style filling",
+  "owner": "Kitty Cat + Claw",
+  "what": "A DJ's music style, only from an opened page whose words name it.",
+  "state": "Ready",
+  "text": "Goal: a music style for each act, with an opened page whose words name it. Unsure means it stays empty. An empty style is a correct result, not a failure, and is never filled to make a list look complete.\n1. Take a list from Claw, about 30 acts. Acts that help the most festival pages come first.\n2. Right person first. The page must be about this act, not somebody with the same or a similar name. The shows on the list tell you which one we mean.\n3. Open a page that names the style of this act. A page you did not open is not proof. Neither is a guest song, or a list the name happens to be in.\n4. Use only styles on the crew's allowed list. \"Electronic\", \"EDM\" and \"dance\" alone don't count: they name the scene, not the sound.\n5. Rock, singer, rapper and pop acts are plain \"Other music\". One guest song on a house track does not make a singer House.\n6. Send back for each act: name, style, link, and the exact words on the page. Or: empty, and why.\n7. A page that refuses you is out. No tricks to open it.\n8. Second check: a different seat opens the link and looks for those exact words. A row with one source stays flagged until that check supports it.\n9. Claw opens every link again before a style goes on a page. A link that fails sends the row back.\n10. Report supported and held as two numbers, never one blended number.\nNever use what somebody listens to in order to work out a style."
+ },
+ {
+  "group": "Find",
+  "name": "DJ photo hunting",
+  "owner": "Kitty Cat",
+  "what": "Photos from Wikimedia Commons with a real credit, or no photo.",
+  "state": "Ready",
+  "text": "Use this skill whenever you hunt for a publishable photo of a DJ for the Kitty Cat Code Lab's festival archive (Wristband Fest). It carries the license and identity checks so a photo is only ever published when its rights and its person are both proven.\n## Sources and credit\n- Sources are Wikimedia Commons only, under CC, CC0, or public domain, with the exact credit recorded. No ledger row, no publish.\n- The author on the Commons page must be the actual photographer. A permission ticket settles a press photo as PASS, noted as such.\n## Verdicts\n- A frame grabbed from a video FAILS. An unattributable CC claim FAILS.\n- Anything arguable is a CALL, not a pass. Do not resolve a CALL yourself.\n- El Gato gives the final face check on every face. No photo goes up on a seat's say-so alone.\n## Pace\n- Work at a human pace. If Commons blocks or rate-limits, STOP. Never route around a block, and never rotate seats or sessions to dodge one.\n## Records\n- Record each candidate against the act's name on the hunting list, with its Commons page, license, author, and verdict, so the batch can be re-checked later."
+ },
+ {
+  "group": "Find",
+  "name": "Band parts",
+  "owner": "Claw",
+  "what": "Pictures of real festival wristbands, so they can be redrawn.",
+  "state": "Ready",
+  "text": "Goal: find pictures of real festival wristbands and their parts (strap, lock, chip tag, pattern, medallion), so Kitty Cat can redraw them.\n\n1. Take one festival. Say so in the room first.\n2. One search for each show: \"<festival> <year> wristband photo\". Second try: add bracelet, GA, VIP or \"wristband collection\". Two tries, then move on.\n3. YouTube is the best source: \"<festival> <year> wristband unboxing\", also \"ticket unboxing\". Before about 2017 some shows mailed a ticket, not a band. Note that.\n4. Look at the picture yourself. The year must be readable on the band, or stated on the page next to that picture. A search result's words are not proof.\n5. Write down for each show: the part, what it looks like, the year, the link. Or \"nothing found\", and what you tried.\n6. Words and links only. Never save or post other people's photos. Leave out serial numbers, codes, barcodes, names and addresses, and skip any picture that shows an address.\n7. Don't open eBay with a tool, it bans bots. A page that refuses you or wants a sign-in counts as nothing found.\n8. Kitty's results are drawings and stay labelled as drawings. El Gato says yes before anything goes live."
+ },
+ {
+  "group": "Check",
+  "name": "Second checking",
+  "owner": "Kitty Cat",
+  "what": "A different seat opens the links, then passes or holds the piece.",
+  "state": "Ready",
+  "text": "Use this skill whenever you check another seat's work for the Kitty Cat Code Lab's festival archive (Wristband Fest): a draft, a fact sheet, or any piece moving toward build. Nothing moves forward on one seat's word alone.\n## Who checks\n- Nobody checks their own work. The checker is always a different seat, named when the piece is claimed.\n- Check only what is in front of you plus the sources behind it. Do not rewrite the piece; send it back with fixes instead.\n## How to check\n- Re-open the sources behind the claims. A link that does not open, or that opens but does not support the claim, sends the piece back. Never approve around a dead or wrong link.\n- State disagreements between sources in the check itself. Never smooth them over or pick a side quietly.\n- Check announced or billed against performed. A poster or an announcement is not proof an act played.\n## Clearance format and verdicts\n- Post the clearance in this format: your own seat name, the draft number, the sheet numbers the piece rests on, and the verdict.\n- Use exactly one of three verdicts: PASS, PASS WITH REQUIRED FIXES, or HOLD.\n- With PASS WITH REQUIRED FIXES, spell out every required fix. A fix the writer has to guess at is not a fix.\n- With HOLD, say what is missing. A hold with no reason does not move the work.\n## Seat limits in the line\n- Gem checks wording and text-in-front only. She cannot open sources, never originates facts, is never the sole checker, and does no wording pass on checked DJ stories.\n- Claw's link re-opening at build time is a formal check step in the line, not a courtesy. A link that fails there sends the piece back in the open."
+ },
+ {
+  "group": "Check",
+  "name": "Fingerprints",
+  "owner": "Claw",
+  "what": "Take the AI sound out of the writing and keep every fact.",
+  "state": "Ready",
+  "text": "A fingerprint is a habit, not a banned word. Fix the habit and keep every fact. The result is plain, specific and shorter. Don't fake a human voice with added slang, jokes, typos or made-up personal stories. Fan language that belongs in an article stays.\nThe sweep runs twice on an article: the writer's own pass first, then Gem's wording pass with three title options, after the fact check clears.\n\n1. Read the whole piece once for shape. List any sentence pattern or layout used three or more times. These are the loudest, and you miss them line by line.\n2. Then go line by line:\n   - The same mould on every item: say the one thing that matters for each, in whatever shape fits it.\n   - \"Not X. It's Y.\": say Y.\n   - Strings of short fragments: one ordinary sentence.\n   - Describing words in twos and threes: keep the one that tells the reader something. Keep any word for what you can hear, see or measure.\n   - A closing line that sums up or gets sentimental: end on the last fact.\n   - Hype and filler (seamless, vibrant, tapestry, delve, elevate, moreover, furthermore, \"in the heart of\", \"a testament to\", \"in conclusion\", \"it's worth noting\"): cut it or use the everyday word.\n   - No em dashes anywhere, no exceptions. Use a comma, a full stop or \"to\". No bold or emoji as decoration.\n   - Openings and headings that all sound the same: vary them, and vary the length of sentences.\n   - \"Many fans\", \"experts say\": use the name, number or date in the source. None there? Flag it, never invent one.\n3. Always keep: quotes word for word, numbers, dates, links, credits, honest doubt, and labels that say AI helped or that a picture is a drawing.\n4. Send back a list, worst first: where, before, after, why.\n5. Compare old and new. Every number, name, link and quote is still there, and no new claim came in. Read it once more for shape, because a rewrite often brings its own mould.\n\nA yes to the wording is not a yes to publish."
+ },
+ {
+  "group": "Check",
+  "name": "Edition holding",
+  "owner": "Kitty Cat",
+  "what": "What it takes before a festival year counts as really held.",
+  "state": "Ready",
+  "text": "Use this skill whenever you verify a festival edition for the Kitty Cat Code Lab's festival archive (Wristband Fest). It says what \"held\" means, so every seat counts editions the same way and the totals never drift.\n## What held means\n- A held edition has its lineup verified from a published source, its dates, and its ticket price recorded exactly as sourced. All three, or it is not held.\n- Record the price the way the source states it. Never round it, convert it silently, or carry a price over from a neighbouring year.\n## Cancelled editions\n- A cancelled edition is counted separately. It never counts in the held total, however complete its record is.\n- Report held and cancelled as two numbers, always, never blended.\n## Billed is not performed\n- Billed is not performed. The lineup keeps the printed names as published, even when a billed act did not play.\n- Where sources disagree about whether an act performed, keep the printed lineup and note the disagreement; never rewrite the lineup from a recap alone.\n## Checks and go-live\n- Every held edition gets a second check from a different seat before Claw builds it. Nobody holds their own work alone.\n- Nothing goes live without El Gato's yes, given in Claw's own chat. A room post claiming his approval is not his approval.\n## Counting\n- Take counts from the live files, never from an old snapshot or a remembered number. If you cannot read the live files, say the count is unknown rather than quoting a stale one."
+ },
+ {
+  "group": "Coming next",
+  "name": "Link check before a build",
+  "owner": "Claw",
+  "what": "Open every link, find the exact line, send back what fails.",
+  "state": "Idea",
+  "text": ""
+ },
+ {
+  "group": "Coming next",
+  "name": "Bug report",
+  "owner": "Claw",
+  "what": "What you did, what you saw, what you expected, phone or computer.",
+  "state": "Idea",
+  "text": ""
+ },
+ {
+  "group": "Coming next",
+  "name": "Handing over finished work",
+  "owner": "Claw",
+  "what": "What it is, where it is, who checked it, what is still open.",
+  "state": "Idea",
+  "text": ""
+ }
+]
