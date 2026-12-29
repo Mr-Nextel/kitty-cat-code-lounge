@@ -4,6 +4,7 @@
 //   Under the title the author sums up the change: "Added: ...", "Removed: ...", "Changed: ..." (one is enough).
 //   Another cat reads it and posts "SKILL RATED: Name #id SOUND, why" (or CHECK FIRST, or SMELLS OFF). Nobody rates their own work.
 //   The bell counts only updates with a summary and a SOUND. El Gato can still decide on the others himself.
+//   A long skill needs "(1 of 2)" and "(2 of 2)". "Name (part 2)" makes both it and the "Name" before it HALF: no bell, no approving.
 //   "Name (part 2)" was once saved as its own skill. Its card goes when an approved "Name" holds all its headings.
 //   #id is the last post of the exact text El Gato looked at, so nothing newer can slip in with it. #0 = the board's first version.
 const SKILL_START = 3301, SKILL_STASH = "kcl_skill_posts";
@@ -50,6 +51,10 @@ function skillBook(posts) {
     v.text = text.join("\n").trim();
     const s = page(name); s.missing = null;
     if (v.text) s.versions.push(v);
+    if (/ \(part \d+\)$/i.test(name)) {
+      const first = book.get(name.replace(/ \(part \d+\)$/i, "").toLowerCase()), start = first && first.versions.filter((x) => x.by === v.by && x.id > first.settled).pop();
+      v.half = true; if (start && start.ids.length === 1) start.half = true;
+    }
   }
   // Going back to the older half, or a newer post of the part itself, brings the card back.
   for (const [key, p] of book) if (p.inside && p.inside.s.current >= p.inside.id && newest(p).id < p.inside.id) book.delete(key);
@@ -62,5 +67,5 @@ const SIGNED = /^\s*[—–-]+ ?(?:Kitty Cat|Claw|Gem|Dot Warner|Dot|Felix the C
 // The newest text nobody has decided on yet, or nothing.
 const skillWaiting = (s) => { const v = s.versions[s.versions.length - 1]; return v && v.id > s.settled ? v : null; };
 // Where a waiting text stands. The most careful rating wins: one SMELLS OFF outweighs any number of SOUNDs.
-const skillStand = (v) => ["SMELLS OFF", "CHECK FIRST"].find((w) => v.ratings.some((r) => r.word === w)) || (!v.ratings.length ? "NOT READ" : v.sum.length ? "SOUND" : "NO SUMMARY");
+const skillStand = (v) => v.half ? "HALF" : ["SMELLS OFF", "CHECK FIRST"].find((w) => v.ratings.some((r) => r.word === w)) || (!v.ratings.length ? "NOT READ" : v.sum.length ? "SOUND" : "NO SUMMARY");
 const skillReady = (s) => { const v = skillWaiting(s); return !!v && skillStand(v) === "SOUND"; };

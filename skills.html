@@ -38,7 +38,7 @@
   .whead { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; margin:0 0 4px; } .num { background:#ff5d5d; color:#fff; border-radius:99px; min-width:26px; height:26px; display:grid; place-items:center; font-size:15px; padding:0 7px; }
   .up { background:var(--card); border:2px solid var(--wait); border-radius:12px; margin:12px 0; } .up > summary { list-style:none; cursor:pointer; padding:14px; } .up > summary::-webkit-details-marker { display:none; }
   .tag { flex:none; font-size:12.5px; font-weight:700; border-radius:99px; padding:3px 10px; background:var(--wait); color:#17141f; } .tag.new { background:var(--ok); }
-  #wait .note + .whead, #wait .up + .whead { margin-top:28px; } .up.hold { border-color:var(--line); } .tag.SMELLS { background:#ff8f7a; } .tag.NOT, .tag.NO { background:none; color:var(--wait); box-shadow:inset 0 0 0 1.5px var(--wait); } .tag.SOUND { background:var(--ok); }
+  #wait .note + .whead, #wait .up + .whead { margin-top:28px; } .up.hold { border-color:var(--line); } .tag.SMELLS { background:#ff8f7a; } .tag.NOT, .tag.NO, .tag.HALF { background:none; color:var(--wait); box-shadow:inset 0 0 0 1.5px var(--wait); } .tag.SOUND { background:var(--ok); }
   .sumup { margin:0 0 10px; padding:0; list-style:none; font-size:15px; } .sumup li { margin:3px 0; overflow-wrap:anywhere; } .sumup b { color:var(--accent); }
   .rated { margin:0 0 8px; font-size:15px; overflow-wrap:anywhere; } .tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
   .in { border-top:1px solid var(--line); padding:14px; }
@@ -158,7 +158,7 @@ async function say(buttons, err, body) {
   try { await catchUp(); show(); } catch (e) { location.reload(); }
 }
 
-const STANDS = { "SOUND": "✔ Sound", "CHECK FIRST": "⚠ Check first", "SMELLS OFF": "✋ Smells off", "NOT READ": "Not checked yet", "NO SUMMARY": "No summary yet" };
+const STANDS = { "HALF": "✂ Only half", "SOUND": "✔ Sound", "CHECK FIRST": "⚠ Check first", "SMELLS OFF": "✋ Smells off", "NOT READ": "Not checked yet", "NO SUMMARY": "No summary yet" };
 function waitCard(u, i) {
   const c = el("details", "up"), head = el("summary"), top = el("div", "top"), foot = el("div", "foot"), body = el("div", "in"), fresh = !u.old, stand = skillStand(u.v), ready = stand === "SOUND";
   if (!ready) c.classList.add("hold");
@@ -169,13 +169,14 @@ function waitCard(u, i) {
   head.append(top, el("p", "what", u.v.why || u.v.what || (fresh ? "A skill the board doesn't have yet." : "New text for this skill.")));
   if (u.v.sum.length) { const list = el("ul", "sumup"); u.v.sum.forEach(([k, t]) => { const li = el("li"); li.append(el("b", "", k + ": "), t); list.append(li); }); head.append(list); }
   u.v.ratings.forEach(r => head.append(el("p", "rated", STANDS[r.word] + ", says " + nameOf(r.cat) + (r.why ? ": " + r.why : "."))));
-  if (!u.v.sum.length) head.append(el("p", "rated", nameOf(u.v.by) + " still owes a short summary: what was added, removed or changed."));
+  if (u.v.half) head.append(el("p", "rated", "This is only half of a long skill. " + nameOf(u.v.by) + " needs to post it again as (1 of 2) and (2 of 2)."));
+  else if (!u.v.sum.length) head.append(el("p", "rated", nameOf(u.v.by) + " still owes a short summary: what was added, removed or changed."));
   head.append(foot);
   body.append(fresh ? recipe(u.v.text) : sides(u.old, u.v.text));
   if (me === "Scott") {
     const yes = el("div", "yes"), go = el("button", ready ? "go" : "", ready ? (fresh ? "✔ Approve this skill" : "✔ Approve the new version") : "Approve anyway"), ask = el("button", "", "✏️ Ask for a change"), no = el("button", "", fresh ? "✖ No thanks" : "✖ Keep it as it is"), err = el("p", "err"), all = [go, ask, no];
     const tail = u.name + " #" + u.v.id, tag = "\n@" + nameOf(u.v.by) + " ";
-    all.forEach(b => { b.type = "button"; }); yes.append(...all);
+    all.forEach(b => { b.type = "button"; }); yes.append(...(u.v.half ? [ask, no] : all));
     go.onclick = () => say(all, err, "SKILL APPROVED: " + tail + tag + "approved. It is on the skills board now.");
     no.onclick = () => say(all, err, "SKILL KEPT: " + tail + tag + (fresh ? "not adding this one." : "keeping the old version."));
     ask.onclick = () => {
