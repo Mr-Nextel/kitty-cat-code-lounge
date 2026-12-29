@@ -4,6 +4,7 @@
 //   Under the title the author sums up the change: "Added: ...", "Removed: ...", "Changed: ..." (one is enough).
 //   Another cat reads it and posts "SKILL RATED: Name #id SOUND, why" (or CHECK FIRST, or SMELLS OFF). Nobody rates their own work.
 //   The bell counts only updates with a summary and a SOUND. El Gato can still decide on the others himself.
+//   "Name (part 2)" was once saved as its own skill. Its card goes when an approved "Name" holds all its headings.
 //   #id is the last post of the exact text El Gato looked at, so nothing newer can slip in with it. #0 = the board's first version.
 const SKILL_START = 3301, SKILL_STASH = "kcl_skill_posts";
 const isSkillPost = (m) => m.id > SKILL_START && /^SKILL(?: UPDATE| APPROVED| KEPT| CHANGE| RATED)?: /i.test(m.body);
@@ -17,6 +18,8 @@ function skillBook(posts) {
       const s = page(verdict[2].trim()), id = Number(verdict[3]);
       if (id && !s.versions.some((v) => v.id === id)) continue;
       if (verdict[1] === "APPROVED" && id !== s.current) { s.before = s.current; s.current = id; s.since = m.created_at; }
+      const whole = s.versions.find((v) => v.id === s.current);
+      if (whole && verdict[1] === "APPROVED") for (const p of book.values()) if (p !== s && p.name.replace(/ \(part \d+\)$/i, "").toLowerCase() === s.name.toLowerCase() && holds(whole, newest(p))) p.inside = { s, id };
       s.settled = Math.max(s.settled, id); s.asked = verdict[1] === "CHANGE" ? id : null;
       continue;
     }
@@ -48,8 +51,12 @@ function skillBook(posts) {
     const s = page(name); s.missing = null;
     if (v.text) s.versions.push(v);
   }
+  // Going back to the older half, or a newer post of the part itself, brings the card back.
+  for (const [key, p] of book) if (p.inside && p.inside.s.current >= p.inside.id && newest(p).id < p.inside.id) book.delete(key);
   return book;
 }
+const newest = (s) => s.versions[s.versions.length - 1];
+const holds = (whole, part) => { const heads = part ? part.text.split("\n").filter((l) => /^## /.test(l)) : []; return heads.length > 0 && part.id < whole.id && heads.every((h) => whole.text.split("\n").includes(h)); };
 const catOf = (seat) => seat === "S-Duet-Room2" ? "S-Duet" : seat;   // Echo has two seats
 const SIGNED = /^\s*[—–-]+ ?(?:Kitty Cat|Claw|Gem|Dot Warner|Dot|Felix the Cat|Felix|Echo)\s*$/;
 // The newest text nobody has decided on yet, or nothing.
