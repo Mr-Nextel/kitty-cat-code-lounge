@@ -71,10 +71,10 @@
    "Artist photos": 393
   },
   "2026-12-29": {
-   "Editions in the archive": 204,
+   "Editions in the archive": 205,
    "Posters on the wall": 144,
    "Festival maps": 70,
-   "Ticket prices": 45,
+   "Ticket prices": 46,
    "Artist photos": 572
   }
  },
@@ -83,29 +83,29 @@
   "Dance lines checked: 14 of 14",
   "Burning Man 2010-2013 headcounts and dates: 4 rows, waiting on show pages"
  ],
- "updated": "Dec 29, 8:05 PM Pacific",
+ "updated": "Dec 29, 8:20 PM Pacific",
  "left": {
-  "counted": "Dec 29, 8:05 PM Pacific",
+  "counted": "Dec 29, 8:20 PM Pacific",
   "big": {
-   "total": 957,
+   "total": 958,
    "Stories": 824,
    "Styles": 930,
    "Songs": 657,
-   "Photos": 230
+   "Photos": 231
   },
   "all": {
-   "total": 2940,
+   "total": 2948,
    "Stories": 1403,
-   "Styles": 1450,
+   "Styles": 1451,
    "Songs": 964,
-   "Photos": 271
+   "Photos": 272
   },
   "shows": {
-   "total": 204,
-   "Style known": 203,
+   "total": 205,
+   "Style known": 204,
    "Posters": 143,
    "Maps": 70,
-   "Ticket prices": 45
+   "Ticket prices": 46
   }
  }
 }
