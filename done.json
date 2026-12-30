@@ -71,77 +71,41 @@
    "Artist photos": 393
   },
   "2026-12-29": {
-   "Editions in the archive": 203,
+   "Editions in the archive": 204,
    "Posters on the wall": 144,
    "Festival maps": 70,
-   "Ticket prices": 44,
-   "Artist photos": 537
+   "Ticket prices": 45,
+   "Artist photos": 572
   }
  },
- "practice": [
-  "Empire of the Sun (photo)",
-  "Fury (photo)",
-  "Sandro Silva (photo)",
-  "Craze (photo)",
-  "Phantogram (photo)",
-  "The Prophet (photo)",
-  "EDX (photo)",
-  "Feed Me (photo)",
-  "Tycho (photo)",
-  "M83 (photo)",
-  "TJR (photo)",
-  "Adaro (photo)",
-  "Michael Woods (photo)",
-  "First Aid Kit (photo)",
-  "Rebelution (photo)",
-  "Zany (photo)",
-  "Kura (photo)",
-  "Martin Jensen (photo)",
-  "Daedelus (photo)",
-  "Nav (photo)",
-  "Topic (photo)",
-  "Lido (photo)",
-  "Marky (photo)",
-  "Max Cooper (photo)",
-  "Plaid (photo)",
-  "Breakage (photo)",
-  "Delorean (photo)",
-  "Austra (photo)",
-  "Audio (photo)",
-  "Calyx (photo)",
-  "Baths (photo)",
-  "Blockhead (photo)",
-  "Christian Smith (photo)",
-  "Mason (photo)",
-  "Mike Perry (photo)"
- ],
+ "practice": [],
  "lab": [
   "Dance lines checked: 14 of 14",
   "Burning Man 2010-2013 headcounts and dates: 4 rows, waiting on show pages"
  ],
- "updated": "Dec 29, 8:00 PM Pacific",
+ "updated": "Dec 29, 8:05 PM Pacific",
  "left": {
-  "counted": "Dec 29, 7:46 PM Pacific",
+  "counted": "Dec 29, 8:05 PM Pacific",
   "big": {
-   "total": 956,
+   "total": 957,
    "Stories": 824,
-   "Styles": 929,
+   "Styles": 930,
    "Songs": 657,
-   "Photos": 215
+   "Photos": 230
   },
   "all": {
-   "total": 2889,
+   "total": 2940,
    "Stories": 1403,
-   "Styles": 1431,
+   "Styles": 1450,
    "Songs": 964,
-   "Photos": 252
+   "Photos": 271
   },
   "shows": {
-   "total": 203,
-   "Style known": 202,
+   "total": 204,
+   "Style known": 203,
    "Posters": 143,
    "Maps": 70,
-   "Ticket prices": 44
+   "Ticket prices": 45
   }
  }
 }
