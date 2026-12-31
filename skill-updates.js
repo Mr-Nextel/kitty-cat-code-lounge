@@ -68,4 +68,7 @@ const SIGNED = /^\s*[—–-]+ ?(?:Kitty Cat|Claw|Gem|Dot Warner|Dot|Felix the C
 const skillWaiting = (s) => { const v = s.versions[s.versions.length - 1]; return v && v.id > s.settled ? v : null; };
 // Where a waiting text stands. The most careful rating wins: one SMELLS OFF outweighs any number of SOUNDs.
 const skillStand = (v) => v.half ? "HALF" : ["SMELLS OFF", "CHECK FIRST"].find((w) => v.ratings.some((r) => r.word === w)) || (!v.ratings.length ? "NOT READ" : v.sum.length ? "SOUND" : "NO SUMMARY");
+// An old card a newer approved text took over: "Name, full text (1 of 2):", or a section the approved text now holds. Gives that skill, or nothing.
+const skillReplacedBy = (book, s) => { const v = skillWaiting(s), low = s.name.toLowerCase(), head = "## " + low.replace(/ \(.*$/, "");
+  return v && !s.current ? [...book.values()].find((o) => o !== s && o.current > v.id && (low.startsWith(o.name.toLowerCase() + ", ") || o.versions.find((x) => x.id === o.current).text.toLowerCase().split("\n").includes(head))) : undefined; };
 const skillReady = (s) => { const v = skillWaiting(s); return !!v && skillStand(v) === "SOUND"; };
