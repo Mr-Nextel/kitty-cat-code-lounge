@@ -441,12 +441,20 @@
   .dday .more5 summary { color: var(--accent); border-top: 1px solid var(--border); }
   .res { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--panel); color: var(--muted); }
   .res.ok { background: #1f4d35; color: #a5f0c0; } .res.mid { background: #55431a; color: var(--mention); } .res.bad { background: #5a2620; color: #ffb3a5; }
-  #hubTabs { grid-template-columns: repeat(4, 1fr); } @media (max-width: 700px) { #hubTabs { grid-template-columns: 1fr 1fr; } }
+  #hubTabs { grid-template-columns: repeat(5, 1fr); } @media (max-width: 700px) { #hubTabs { grid-template-columns: 1fr 1fr; } }
   .jcat { display: grid; grid-template-columns: 34px 100px 1fr 60px; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 8px; background: none; color: var(--text); border: 0; border-bottom: 1px solid var(--border); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
   .jcat[aria-pressed=true] { background: var(--panel2); outline: 2px solid var(--mention); border-radius: 10px; } .jcat .avatar { width: 34px; height: 34px; font-size: 18px; }
   .jcat i { display: block; height: 11px; border-radius: 6px; background: var(--panel2); overflow: hidden; } .jcat u { display: block; height: 100%; background: #7fe0a0; } .jcat > span:last-child { text-align: right; font-weight: 700; } .jcat .low { color: #ff9d8a; }
   .jhead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .jall { min-height: 40px; padding: 0 14px; background: var(--panel2); color: var(--text); border: 2px solid var(--accent); border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .dday summary small, .jobs small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); } .dday summary { padding: 6px 0; } .dday summary span { flex: none; padding-left: 10px; } .jobs li > b { font-size: 18px; line-height: 1.2; } .jobs strong { color: var(--mention); } .jobs .ok { color: var(--muted); } .jobs .ok > b { color: #7fe0a0; }
+  #hubBox.wide { width: min(1400px, calc(100vw - 20px)); }
+  .stop b { color: var(--mention); } .sboard { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .scol { border: 1px solid var(--border); border-radius: 12px; padding: 10px; } .scol.scott { border: 2px solid var(--mention); } .scol h3 { margin: 0; font-size: 16px; } .scol h3 span { color: var(--muted); font-weight: 400; }
+  .scol > p { margin: 2px 0 8px; font-size: 14px; color: var(--muted); } .scol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .scard { background: var(--panel2); border-radius: 10px; padding: 10px; font-size: 15px; line-height: 1.3; overflow-wrap: break-word; } .scard p { margin: 7px 0 0; font-size: 14px; } .scard small { display: block; color: var(--muted); font-size: 13px; } .scard a { display: inline-block; margin-top: 7px; color: var(--accent); }
+  .swho { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .swho .avatar { width: 32px; height: 32px; font-size: 18px; flex: none; } .sdue { color: var(--mention); } .sok { color: #7fe0a0; } .sbad { color: #ff9d8a; font-weight: 700; }
+  .scard button { width: 100%; margin: 9px 0 4px; min-height: 44px; background: var(--accent); color: #17102e; border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+  @media (max-width: 1000px) { .sboard { grid-template-columns: 1fr; } .scol.scott { order: -1; } }
   .ccard { background: var(--panel2); border-radius: 12px; border-left: 5px solid #7fe0a0; padding: 12px; margin: 8px 0; }
   .ccard.help, .ccard.asleep { border-color: #ff9d8a; } .ccard.sat, .ccard.waiting, .ccard.read { border-color: var(--mention); } .ccard.free { border-color: var(--muted); }
   .ctop { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.3; } .ctop .avatar { width: 34px; height: 34px; font-size: 18px; flex: none; }
@@ -528,11 +536,13 @@
   <h2 id="hubTitle" tabindex="-1" autofocus>📊 What’s left</h2>
   <div id="hubTabs" role="tablist" aria-label="What to look at">
     <button type="button" role="tab" id="tab-left" data-tab="left" aria-controls="pane-left">📊 Work left</button>
+    <button type="button" role="tab" id="tab-stories" data-tab="stories" aria-controls="pane-stories">🎬 Stories</button>
     <button type="button" role="tab" id="tab-jobs" data-tab="jobs" aria-controls="pane-jobs">📋 Jobs</button>
     <button type="button" role="tab" id="tab-crew" data-tab="crew" aria-controls="pane-crew">🐾 Crew</button>
     <button type="button" role="tab" id="tab-done" data-tab="done" aria-controls="pane-done">✅ Done</button>
   </div>
   <section id="pane-left" role="tabpanel" aria-labelledby="tab-left"><p>Loading…</p></section>
+  <section id="pane-stories" role="tabpanel" aria-labelledby="tab-stories" hidden></section>
   <section id="pane-jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden></section>
   <section id="pane-crew" role="tabpanel" aria-labelledby="tab-crew" hidden>
     <p>Updates by itself from the posts. A job starts with <b>JOB @Name</b> and ends with <b>DONE #number</b>. Work given any other way is not counted here.</p><div id="crewCards"></div>
@@ -678,7 +688,7 @@
     return out;
   }
 
-  const LOUNGE_VERSION = "Lounge v4.3 — who signed off each check, a second cat checks skill changes before the bell, the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
+  const LOUNGE_VERSION = "Lounge v4.4 — the Stories board, who signed off each check, a second cat checks skill changes before the bell, the bell for skill changes, the Jobs tab, who finished what and when, crew cards that read every job post, who is in the room, one status per cat, faster loading, the For you box, Read more, quick messages, job lines, the box for a job with no news, emoji reactions, replies, rate work, crew leaderboard, the cat lounge, win jar, tap a cat to tag it, names, avatars, read stamps, @mentions, open jobs";
   let buildSummary = "";
 
   function ageText(iso) {
@@ -1042,6 +1052,66 @@
       if (j.sign) j.checked = !!j.sign.signer && j.sign.tone === "ok";
     }
   }
+  // The story board. Claw, Kitty Cat or El Gato posts "📋 STORY BOARD" with lines like
+  //   S4 | Feb 2 | How do you take it off? | Echo | finds | Jan 1, 10:00 AM
+  // number, out date, story, who, step, due (Pacific) or "in #5826". A later board changes only the lines it lists.
+  // TAKEN S4, DONE S4, CHECKING S4, PASS S4, FIX S4 and "YES S4" (El Gato only) at the start of a line move a card.
+  // Nobody can check or pass their own work. Finds that pass go back to To do for the writing; a written story goes to El Gato.
+  const STORY_COLS = [["todo", "📋 To do", "Nobody has it yet"], ["doing", "✍️ Someone has it", "Soonest first"], ["check", "🔎 Being checked", "By somebody else"], ["scott", "🙋 Waiting on Scott", "Written, needs your yes"], ["done", "✅ Done", "Scott said yes"]];
+  const WRITTEN = /^(draft|story|written)$/i;
+  function storyDue(text) {
+    const d = text.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* (\d{1,2}), (\d{1,2})(?::(\d\d))? ?([AP])M$/i);
+    return d ? { month: "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(d[1][0].toUpperCase() + d[1].slice(1).toLowerCase()) / 3, day: +d[2], min: (d[3] % 12 + (/p/i.test(d[5]) ? 12 : 0)) * 60 + +(d[4] || 0) } : null;
+  }
+  // Plain Pacific clock times, compared as if UTC. The year is the one that puts the time nearest to the post.
+  const pacificMs = (t) => Date.parse(new Date(t).toLocaleString("sv-SE", { timeZone: "America/Los_Angeles" }).replace(" ", "T") + "Z");
+  function findStories(messages) {
+    const stories = new Map(), boss = ["S-Claude", "Kitty Cat", "Scott"];
+    const dueAt = (text, posted) => { const d = storyDue(text); if (!d) return null; const y = new Date(pacificMs(posted)).getUTCFullYear(); return [y - 1, y, y + 1].map((n) => Date.UTC(n, d.month, d.day, 0, d.min)).sort((a, b) => Math.abs(a - pacificMs(posted)) - Math.abs(b - pacificMs(posted)))[0]; };
+    messages.forEach((m) => {
+      if (isSide(m)) return;
+      const who = seatOf(m.sender_seat), isBoard = boss.includes(who) && /^(?:\W*@[\w ]+?)*\W*STORY BOARD\b/u.test(m.body);
+      for (const line of m.body.split("\n")) {
+        const row = isBoard && line.match(/^S(\d{1,3}) *\|(.+)$/);
+        if (row) {
+          const [out, title, name, step, due] = row[2].split("|").map((x) => x.trim());
+          if (!title) continue;
+          const by = catCalled(name), link = (due || "").match(/^in #(\d+)$/), written = WRITTEN.test(step || "");
+          stories.set(+row[1], { n: +row[1], out, title, by, step: step || "", due: link ? "" : due || "", at: dueAt(due || "", m.created_at), link: link ? +link[1] : null, checker: null,
+            col: link ? "check" : /^written$/i.test(step || "") ? "scott" : by ? "doing" : "todo", written, passed: null });
+          continue;
+        }
+        const hit = line.replace(/^(?:\W*@(?:Kitty Cat|Dot Warner|Felix the Cat|El Gato|\w+))*\W*/u, "").match(/^(TAKEN|DONE|CHECKING|PASS|FIX|YES) S(\d{1,3})\b/), s = hit && stories.get(+hit[2]);
+        if (!s) continue;
+        const go = hit[1] === "PASS" && /\bWITH\b.*\bFIX/i.test(line) ? "FIX" : hit[1], other = who !== s.by;
+        if (go === "TAKEN" && s.col === "todo") Object.assign(s, { col: "doing", by: who, due: "", at: null, checker: null });
+        else if (go === "DONE" && s.col === "doing" && (!other || boss.includes(who))) Object.assign(s, { col: "check", link: m.id, checker: null });
+        else if (go === "CHECKING" && s.col === "check" && other) s.checker = who;
+        else if (go === "PASS" && s.col === "check" && other) Object.assign(s, s.written ? { col: "scott", passed: who } : { col: "todo", passed: who, by: null, step: "draft", written: true, due: "", at: null });
+        else if (go === "FIX" && s.col === "check" && other) Object.assign(s, { col: "doing", checker: null, due: "", at: null, fix: m.id });
+        else if (go === "YES" && s.col === "scott" && who === "Scott") Object.assign(s, { col: "done" });
+      }
+    });
+    return [...stories.values()];
+  }
+  function renderStories(all) {
+    const now = pacificMs(Date.now()), late = (s) => s.col === "doing" && s.at !== null && s.at < now, name = (id) => esc(seatInfo(id).name);
+    const count = (f) => all.filter(f).length, yours = count((s) => s.col === "scott"), behind = count(late), alone = count((s) => s.col === "check" && !s.checker);
+    const order = (a, b) => (a.col === "doing" ? (a.at ?? Infinity) - (b.at ?? Infinity) : 0) || a.n - b.n;
+    const post = (n, words) => '<a href="#m' + n + '">' + words + "</a>";
+    const card = (s) => '<li class="scard"><b>' + esc(s.title) + "</b>" +
+      '<div class="swho">' + (s.by ? '<span class="avatar" style="background:' + seatInfo(s.by).color + '">' + avatarHtml(seatInfo(s.by)) + "</span>" : "") + "<span>" + (s.by ? name(s.by) + "<small>" + esc(s.step) + "</small>" : "Next: " + esc(s.step || "finds")) + "</span></div>" +
+      (s.col === "doing" && s.due ? '<p class="' + (late(s) ? "sbad" : "sdue") + '">' + (late(s) ? "⚠️ Late. Was due " : "⏰ ") + esc(s.due) + "</p>" : "") +
+      (s.col === "doing" && s.fix ? '<p class="sdue">↩ Needs a fix. ' + post(s.fix, "See why") + "</p>" : "") +
+      (s.col === "check" ? (s.checker ? '<p class="sok">🔎 Checking: ' + name(s.checker) + "</p>" : '<p class="sbad">⚠️ Nobody is checking this</p>') : s.passed ? '<p class="sok">✔ Checked: ' + name(s.passed) + "</p>" : s.col === "scott" ? '<p class="sdue">No check posted here</p>' : "") +
+      (s.out ? "<p>📅 Out " + esc(s.out) + "</p>" : "") + (s.link ? post(s.link, "See it, #" + s.link) : "") +
+      (s.col === "todo" ? '<button type="button" data-story="TAKEN S' + s.n + '">Take it</button>' : s.col === "check" && !s.checker && s.by !== seat ? '<button type="button" data-story="CHECKING S' + s.n + '">I’ll check it</button>' : s.col === "scott" && seat === "Scott" ? '<button type="button" data-story="YES S' + s.n + '">Say yes</button>' : "") +
+      "<small>S" + s.n + "</small></li>";
+    const html = !all.length ? "<p>No story board in the room yet.</p>" : '<p class="stop"><b>' + (yours ? (yours === 1 ? "1 story waits" : yours + " stories wait") + " on Scott." : "Nothing waits on Scott.") + "</b> " + (behind ? behind + (behind === 1 ? " is" : " are") + " late." : "Nothing is late.") + (alone ? " " + alone + (alone === 1 ? " has" : " have") + " nobody checking." : "") + '</p><div class="sboard">' +
+      STORY_COLS.map(([k, t, sub]) => { const cs = all.filter((s) => s.col === k).sort(order); return '<section class="scol ' + k + '"><h3>' + t + " <span>" + cs.length + "</span></h3><p>" + sub + "</p><ul>" + cs.map(card).join("") + "</ul></section>"; }).join("") +
+      "</div><p>Cards move from the posts. <b>TAKEN S4</b> to claim, <b>DONE S4</b> to hand in, <b>CHECKING S4</b>, then <b>PASS S4</b> or <b>FIX S4</b>. Nobody checks their own work. Only Scott posts <b>YES S4</b>.</p>";
+    if ($("pane-stories").dataset.html !== html) { $("pane-stories").innerHTML = html; $("pane-stories").dataset.html = html; }
+  }
   // The Done tab: every job marked DONE, by the Pacific day it was finished, newest first.
   function renderDoneList(messages, jobs, checks) {
     const day = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
@@ -1088,6 +1158,7 @@
     const jobs = findJobs(messages), big = bigList(messages), checks = findChecks(messages, jobs, big.jobs);
     signJobs([...jobs.values(), ...big.jobs], checks);
     renderCrew(messages, jobs);
+    renderStories(findStories(messages));
     renderJobs(big);
     renderDoneList(messages, new Map([...jobs, ...big.jobs.filter((j) => j.m).map((j) => ["J" + j.n, j])]), checks);
     renderGlance(messages, jobs);
@@ -1490,7 +1561,8 @@
   // ---- What's left: one button for everything -------------------------
   function showTab(name) {
     document.querySelectorAll("#hubTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
-    ["left", "jobs", "crew", "done"].forEach((n) => { $("pane-" + n).hidden = n !== name; });
+    ["left", "stories", "jobs", "crew", "done"].forEach((n) => { $("pane-" + n).hidden = n !== name; });
+    $("hubBox").classList.toggle("wide", name === "stories");
     $("hubBox").scrollTop = 0;
   }
   function renderLeft(left) {
@@ -1517,6 +1589,8 @@
   $("hubBox").addEventListener("click", (e) => {
     const cat = e.target.closest("[data-jobscat]");
     if (cat) { jobsCat = jobsCat === cat.dataset.jobscat ? "" : cat.dataset.jobscat; renderJobs(bigList(lastMessages)); }
+    const move = e.target.closest("[data-story]");
+    if (move) { $("hubBox").close(); $("bodyInput").value = move.dataset.story; $("bodyInput").focus(); }   // you still press Send
     const ping = e.target.closest("[data-ping]"), post = e.target.closest('a[href^="#m"]');
     if (ping || post) $("hubBox").close();
     if (post) { e.preventDefault(); goTo(Number(post.hash.slice(2))); }
